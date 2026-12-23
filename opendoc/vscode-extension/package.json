@@ -1,0 +1,45 @@
+{
+  "name": "opendoc",
+  "displayName": "OpenDoc",
+  "description": "Connect VS Code to an explicit OpenDoc document service. Edit revision-checked Markdown documents in native editor tabs.",
+  "version": "0.1.0",
+  "publisher": "repetere",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/repetere/gpdoc-components.git", "directory": "opendoc/vscode-extension" },
+  "engines": { "vscode": "^1.100.0" },
+  "categories": ["Other"],
+  "extensionKind": ["ui"],
+  "capabilities": { "untrustedWorkspaces": { "supported": false }, "virtualWorkspaces": true },
+  "activationEvents": ["onFileSystem:opendoc", "onUri", "onView:opendoc.documents"],
+  "main": "./src/extension.cjs",
+  "contributes": {
+    "commands": [
+      {"command": "opendoc.connect", "title": "Connect to Deployment", "category": "OpenDoc", "icon": "$(plug)"},
+      {"command": "opendoc.disconnect", "title": "Disconnect", "category": "OpenDoc", "icon": "$(debug-disconnect)"},
+      {"command": "opendoc.refresh", "title": "Refresh Documents", "category": "OpenDoc", "icon": "$(refresh)"},
+      {"command": "opendoc.create", "title": "Create Markdown Document", "category": "OpenDoc", "icon": "$(new-file)"},
+      {"command": "opendoc.open", "title": "Open Document", "category": "OpenDoc"},
+      {"command": "opendoc.session", "title": "Check Session", "category": "OpenDoc"},
+      {"command": "opendoc.review", "title": "Compare with Saved Revision", "category": "OpenDoc"},
+      {"command": "opendoc.useReviewed", "title": "Use Reviewed Revision as Save Baseline", "category": "OpenDoc"}
+    ],
+    "viewsContainers": {"activitybar": [{"id": "opendoc", "title": "OpenDoc", "icon": "assets/opendoc.svg"}]},
+    "views": {"opendoc": [{"id": "opendoc.documents", "name": "Documents"}]},
+    "viewsWelcome": [{"view": "opendoc.documents", "contents": "Connect to an OpenDoc deployment to access its REST Markdown documents.\n[Connect](command:opendoc.connect)", "when": "!opendoc.connected"}],
+    "menus": {"view/title": [
+      {"command": "opendoc.create", "when": "view == opendoc.documents && opendoc.canWrite", "group": "navigation@1"},
+      {"command": "opendoc.refresh", "when": "view == opendoc.documents && opendoc.connected", "group": "navigation@2"},
+      {"command": "opendoc.connect", "when": "view == opendoc.documents && !opendoc.connected", "group": "navigation@3"},
+      {"command": "opendoc.disconnect", "when": "view == opendoc.documents && opendoc.connected"}
+    ], "editor/title": [
+      {"command": "opendoc.review", "when": "resourceScheme == opendoc"},
+      {"command": "opendoc.useReviewed", "when": "resourceScheme == opendoc"}
+    ]}
+  },
+  "scripts": {
+    "test": "node --test test/*.test.cjs",
+    "test:desktop": "node test/run-desktop.cjs",
+    "package:vsix": "vsce package --out dist/opendoc-0.1.0.vsix --no-dependencies"
+  },
+  "devDependencies": {"@vscode/vsce": "4.1.1", "@vscode/test-electron": "4.0.0"}
+}

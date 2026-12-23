@@ -1,0 +1,59 @@
+name: OpenDoc VSIX
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['opendoc/vscode-extension/**', '.github/workflows/opendoc-vscode.yml']
+  push:
+    branches: [main]
+    paths: ['opendoc/vscode-extension/**', '.github/workflows/opendoc-vscode.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install locked server and packaging dependencies
+        run: |
+          npm ci --prefix opendoc --ignore-scripts
+          npm ci --prefix opendoc/vscode-extension --ignore-scripts
+      - name: Exercise the real OpenDoc REST authority
+        run: npm test --prefix opendoc/vscode-extension
+      - name: Build local VSIX
+        run: npm run package:vsix --prefix opendoc/vscode-extension
+      - name: Native VS Code editor smoke on the packaged extension
+        working-directory: opendoc/vscode-extension
+        shell: bash
+        run: |
+          set -euo pipefail
+          unzip -q dist/opendoc-0.1.0.vsix -d "$RUNNER_TEMP/opendoc-vsix"
+          command -v import >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y imagemagick)
+          export OPENDOC_EXTENSION_PATH="$RUNNER_TEMP/opendoc-vsix/extension"
+          export OPENDOC_SCREENSHOT_READY="$RUNNER_TEMP/opendoc-vscode-ready"
+          xvfb-run -a -s '-screen 0 1600x1000x24' bash -euc '
+            npm run test:desktop &
+            smoke=$!
+            trap "kill $smoke 2>/dev/null || true" EXIT
+            until [ -f "$OPENDOC_SCREENSHOT_READY" ]; do
+              if ! kill -0 "$smoke" 2>/dev/null; then wait "$smoke"; exit 1; fi
+              sleep 1
+            done
+            import -window root dist/opendoc-native-smoke.png
+            wait "$smoke"
+            trap - EXIT
+          '
+      - name: Record package SHA-256
+        working-directory: opendoc/vscode-extension/dist
+        run: sha256sum opendoc-0.1.0.vsix > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opendoc-vscode-local-vsix
+          path: |
+            opendoc/vscode-extension/dist/opendoc-0.1.0.vsix
+            opendoc/vscode-extension/dist/SHA256SUMS
+            opendoc/vscode-extension/dist/opendoc-native-smoke.png
+          if-no-files-found: error
