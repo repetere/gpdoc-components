@@ -39,7 +39,7 @@
   "scripts": {
     "test": "node --test test/*.test.cjs",
     "test:desktop": "node test/run-desktop.cjs",
-    "package:vsix": "vsce package --out dist/opendoc-0.1.0.vsix --no-dependencies"
+    "package:vsix": "node -e \"require('node:fs').mkdirSync('dist',{recursive:true})\" && vsce package --out dist/opendoc-0.1.0.vsix --no-dependencies"
   },
   "devDependencies": {"@vscode/vsce": "4.1.1", "@vscode/test-electron": "4.0.0"}
 }
