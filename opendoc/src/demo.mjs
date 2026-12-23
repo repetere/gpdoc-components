@@ -5,7 +5,8 @@ import { createDevelopmentAuthenticator, startLocalServer } from './node-adapter
 const portText = process.env.PORT ?? '8787';
 if (!/^\d+$/.test(portText)) throw new TypeError('PORT must be an integer');
 const development = createDevelopmentAuthenticator();
-const handle = createOpenDocHandler({ store: new MemoryDocumentStore(), authenticate: development.authenticate });
+const allowedExtensionOrigins = JSON.parse(process.env.OPENDOC_ALLOWED_EXTENSION_ORIGINS ?? '[]');
+const handle = createOpenDocHandler({ store: new MemoryDocumentStore(), authenticate: development.authenticate, allowedExtensionOrigins });
 const server = await startLocalServer({ handle, port: Number(portText) });
 console.log(`OpenDoc local reference: ${server.url}`);
 console.log('Development only. Documents and token disappear when this process exits. No enterprise login.');

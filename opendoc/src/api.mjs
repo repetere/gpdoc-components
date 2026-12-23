@@ -84,7 +84,7 @@ async function readDocument(request, creating, live = false) {
  * not a client profile. It must verify credentials and resolve tenant membership.
  * Store methods must enforce isolation and atomic revision checks themselves.
  */
-export function createOpenDocHandler({ store, liveStore, authenticate, allowedOrigins = [] }) {
+export function createOpenDocHandler({ store, liveStore, authenticate, allowedOrigins = [], allowedExtensionOrigins = [] }) {
   if (!store || !['list', 'get', 'create', 'replace'].every(k => typeof store[k] === 'function') || typeof authenticate !== 'function') throw new TypeError('Store and authenticator adapters required');
   if (liveStore !== undefined && (!liveStore || !['list', 'get', 'create', 'applyUpdate'].every(key => typeof liveStore[key] === 'function'))) throw new TypeError('Invalid live-document store');
   if (!Array.isArray(allowedOrigins)) throw new TypeError('Origin allowlist required');
@@ -93,6 +93,16 @@ export function createOpenDocHandler({ store, liveStore, authenticate, allowedOr
     try { u = new URL(origin); } catch { throw new TypeError('Invalid allowed origin'); }
     const loopback = u.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname);
     if (u.origin !== origin || u.username || u.password || !(u.protocol === 'https:' || loopback)) throw new TypeError('Use an exact HTTPS or loopback origin');
+    return origin;
+  }));
+  // Browser extensions have non-HTTP origins for which URL.origin can serialize
+  // to "null" in Node. Validate the literal, canonical origin instead of using
+  // URL normalization, and never accept the opaque "null" origin or wildcards.
+  if (!Array.isArray(allowedExtensionOrigins)) throw new TypeError('Extension origin allowlist required');
+  const extensionOrigins = new Set(allowedExtensionOrigins.map(origin => {
+    const chromium = typeof origin === 'string' && /^chrome-extension:\/\/[a-p]{32}(?![\s\S])/.test(origin);
+    const safari = typeof origin === 'string' && /^safari-web-extension:\/\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}(?![\s\S])/.test(origin);
+    if (!chromium && !safari) throw new TypeError('Use an exact Chromium extension ID or Safari extension UUID origin');
     return origin;
   }));
 
@@ -106,7 +116,7 @@ export function createOpenDocHandler({ store, liveStore, authenticate, allowedOr
       return new Response(body === null ? null : JSON.stringify(body), { status, headers: h });
     };
     try {
-      if (origin !== null && !origins.has(origin)) fail('FORBIDDEN');
+      if (origin !== null && !origins.has(origin) && !extensionOrigins.has(origin)) fail('FORBIDDEN');
       if (origin !== null) {
         headers.set('access-control-allow-origin', origin);
         headers.set('access-control-expose-headers', 'ETag, Location');

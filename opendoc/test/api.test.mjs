@@ -158,3 +158,43 @@ test('auth/store errors are sanitized', async () => {
   const stored = await setup({ store: failedStore }).request('/api/v1/documents');
   assert.equal(stored.status, 503); assert.ok(!(await stored.text()).includes('password'));
 });
+
+// @spec OD-API-008
+test('browser-extension origins are an exact, separate opt-in and do not grant authority', async () => {
+  const origin = 'chrome-extension://abcdefghijklmnopabcdefghijklmnop';
+  const safari = 'safari-web-extension://12345678-1234-4321-abcd-123456789abc';
+  const denied = setup();
+  assert.equal((await denied.request('/api/v1/session', { headers: { origin } })).status, 403);
+  const { request } = setup({ allowedExtensionOrigins: [origin, safari] });
+  const headers = { origin };
+  const preflight = await request('/api/v1/documents', { method: 'OPTIONS', token: null, headers: { ...headers, 'access-control-request-method': 'POST', 'access-control-request-headers': 'authorization,content-type,if-match' } });
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get('access-control-allow-origin'), origin);
+  assert.equal(preflight.headers.get('access-control-allow-credentials'), null);
+  assert.equal(preflight.headers.get('access-control-expose-headers'), 'ETag, Location');
+  assert.equal((await request('/api/v1/documents', { method: 'POST', token: null, body: doc, headers })).status, 401);
+  assert.equal((await request('/api/v1/documents', { method: 'POST', token: 'viewer', body: doc, headers })).status, 403);
+  const created = await request('/api/v1/documents', { method: 'POST', body: doc, headers });
+  assert.equal(created.status, 201);
+  assert.equal(created.headers.get('etag'), '"1"');
+  assert.equal((await request('/api/v1/documents/brief', { token: 'bob', headers })).status, 404);
+  assert.equal((await request('/api/v1/documents/brief', { method: 'PUT', body: { title: 'Change', content: 'changed' }, headers: { ...headers, 'if-match': '"0"' } })).status, 412);
+  assert.equal((await request('/api/v1/documents/brief', { method: 'PUT', token: 'viewer', body: { title: 'Change', content: 'changed' }, headers: { ...headers, 'if-match': '"1"' } })).status, 403);
+  const updated = await request('/api/v1/documents/brief', { method: 'PUT', body: { title: 'Change', content: 'changed' }, headers: { origin: safari, 'if-match': '"1"' } });
+  assert.equal(updated.status, 200); assert.equal(updated.headers.get('etag'), '"2"');
+  assert.equal((await request('/api/v1/documents/brief', { method: 'PUT', body: { title: 'Change', content: 'stale' }, headers: { ...headers, 'if-match': '"1"' } })).status, 412);
+  const deniedOrigins = ['chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'safari-web-extension://87654321-4321-1234-dcba-abcdefabcdef', 'null', '*', origin + '/', origin + ':123', origin + ', ' + safari];
+  for (const bad of deniedOrigins) {
+    const res = await request('/api/v1/documents/brief', { headers: { origin: bad } });
+    assert.equal(res.status, 403); assert.equal(res.headers.get('access-control-allow-origin'), null);
+  }
+  assert.equal((await (await request('/api/v1/documents/brief', { headers })).json()).content, 'changed');
+});
+
+test('invalid extension origin configuration fails closed', () => {
+  const valid = 'chrome-extension://abcdefghijklmnopabcdefghijklmnop';
+  for (const value of [null, '*', 'null', valid, ['*'], ['null'], [valid + '/'], [valid + '\n'], [valid + ':443'], [valid + '?x=1'], [valid + '#x'], ['chrome-extension://user@' + 'a'.repeat(32)], ['chrome-extension://' + 'q'.repeat(32)], ['chrome-extension://' + 'A'.repeat(32)], ['safari-web-extension://example.test'], ['https://editor.example']]) {
+    assert.throws(() => setup({ allowedExtensionOrigins: value }), /Extension origin allowlist|exact Chromium extension ID/);
+  }
+  assert.throws(() => setup({ allowedOrigins: [valid] }), /exact HTTPS or loopback/);
+});
