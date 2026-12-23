@@ -1,0 +1,14 @@
+{
+  "name": "@gpdoc/opendoc-terminal",
+  "version": "0.1.0",
+  "description": "OpenDoc revision-checked Markdown editing from the terminal",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "opendoc-terminal": "src/cli.mjs" },
+  "engines": { "node": ">=22" },
+  "files": ["src", "README.md", "LICENSE"],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "package": "npm pack --ignore-scripts"
+  }
+}

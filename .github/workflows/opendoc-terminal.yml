@@ -1,0 +1,31 @@
+name: OpenDoc Terminal Editor
+on:
+  pull_request:
+    paths:
+      - 'opendoc/terminal-editor/**'
+      - '.github/workflows/opendoc-terminal.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --prefix opendoc --ignore-scripts
+      - run: npm test --prefix opendoc/terminal-editor
+      - name: Package terminal editor and verify installed entrypoint
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/opendoc-terminal-artifacts"
+          npm pack "$GITHUB_WORKSPACE/opendoc/terminal-editor" --ignore-scripts --pack-destination "$RUNNER_TEMP/opendoc-terminal-artifacts"
+          npm install --ignore-scripts --prefix "$RUNNER_TEMP/opendoc-terminal-installed" "$RUNNER_TEMP/opendoc-terminal-artifacts/gpdoc-opendoc-terminal-0.1.0.tgz"
+          "$RUNNER_TEMP/opendoc-terminal-installed/node_modules/.bin/opendoc-terminal" --help
+          OPENDOC_TEST_ENTRY="$RUNNER_TEMP/opendoc-terminal-installed/node_modules/@gpdoc/opendoc-terminal/src/cli.mjs" npm test --prefix opendoc/terminal-editor
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opendoc-terminal-editor
+          path: ${{ runner.temp }}/opendoc-terminal-artifacts/*.tgz
