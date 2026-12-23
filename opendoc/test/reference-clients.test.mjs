@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {createOpenDocHandler} from '../src/api.mjs';
+import {MemoryDocumentStore} from '../src/memory-store.mjs';
+import {startLocalServer} from '../src/node-adapter.mjs';
+import {OpenDocClient} from '../terminal-editor/src/client.mjs';
+const require=createRequire(import.meta.url);
+const {RestClient}=require('../vscode-extension/src/client.cjs');
+const {DocumentSession}=require('../vscode-extension/src/workspace.cjs');
+
+test('public REST reference clients share an exact document baseline, reject stale writes, reconcile explicitly',async t=>{
+ const origin='chrome-extension://abcdefghijklmnopabcdefghijklmnop';
+ const token='synthetic-cross-client',identity={principalId:'owner',tenantId:'reference-team',role:'owner'};
+ const store=new MemoryDocumentStore();
+ const server=await startLocalServer({port:0,handle:createOpenDocHandler({store,allowedExtensionOrigins:[origin],authenticate:r=>r.headers.get('authorization')==='Bearer '+token?identity:null})});t.after(()=>server.close());
+ const nativeClient=new RestClient(server.url,()=>token);await nativeClient.connect();const vscode=new DocumentSession(nativeClient);
+ const terminal=new OpenDocClient(server.url,{allowLoopback:true});await terminal.discover();await terminal.connect(token);
+ const id='reference-client',title='OpenDoc reference note';
+ await vscode.create(id,title);const terminalBaseline=await terminal.open(id);assert.equal(terminalBaseline.etag,'"1"');
+ const editorDraft='# VS Code revision\n',terminalDraft='# Terminal local draft\n';await vscode.save(id,editorDraft);
+ await assert.rejects(terminal.save(id,title,terminalDraft,terminalBaseline.etag),e=>e.status===412);
+ assert.equal(store.get(identity.tenantId,id).content,editorDraft);
+ const reviewed=await terminal.open(id);await terminal.save(id,title,reviewed.doc.content+terminalDraft,reviewed.etag);
+ const editorLocal='# Local VS Code draft\n';await assert.rejects(vscode.save(id,editorLocal),{code:'CONFLICT'});
+ assert.equal(store.get(identity.tenantId,id).content,editorDraft+terminalDraft);
+ const compared=await vscode.review(id);assert.equal(compared.etag,'"3"');vscode.acceptReviewed(id,compared.etag);await vscode.save(id,compared.content+editorLocal);
+ const final=await terminal.open(id);assert.equal(final.etag,'"4"');assert.equal(final.doc.content,editorDraft+terminalDraft+editorLocal);
+ const headers={authorization:'Bearer '+token,origin};
+ const response=await fetch(server.url+'/api/v1/documents/'+id,{headers});assert.equal(response.status,200);assert.equal(response.headers.get('etag'),'"4"');assert.equal(response.headers.get('access-control-allow-origin'),origin);
+ const denied=await fetch(server.url+'/api/v1/documents/'+id,{headers:{...headers,origin:'chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}});assert.equal(denied.status,403);
+});

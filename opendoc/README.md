@@ -88,6 +88,35 @@ const handle = createOpenDocHandler({
 
 The authenticator returns `{ principalId, tenantId, role }` only after verification. Principal/document IDs must match `[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}`. Tenant IDs match the profile contract: `[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}`. Map an external issuer/subject to a stable internal principal ID instead of treating arbitrary provider subjects as these IDs. Every member currently has a role for the entire active tenant, not a per-document ACL. The `commenter` role is read-only until a separate comment API exists.
 
+### Opt-in browser-extension REST access
+
+When an installed extension sends its own origin, configure the bearer-token
+REST handler with a separate, exact allowlist such as
+`allowedExtensionOrigins: ['chrome-extension://abcdefghijklmnopabcdefghijklmnop']`.
+Use the actual installed extension ID, not this example. Chromium-based Edge
+uses the same scheme and ID grammar. The handler also accepts canonical
+`safari-web-extension://<lowercase UUID>` entries when Safari emits that exact
+origin. These are literal origins, without paths, ports, trailing slashes,
+opaque `null`, or wildcard entries. Normal web origins continue to use
+`allowedOrigins`. Both allowlists default to empty.
+
+Configure these entries only on a host using an appropriate bearer authenticator,
+not the cookie-based browser sign-in routes. CORS does not authorize a token,
+tenant, role, or write, and no credentialed CORS is enabled. The origin is not
+proof of an installed extension's identity. Do not rewrite the browser's Origin
+header; if a browser sends an opaque origin, it remains denied.
+
+For the disposable loopback-only development server, set the JSON array of
+approved synthetic extension origins before start:
+
+```sh
+OPENDOC_ALLOWED_EXTENSION_ORIGINS='["chrome-extension://abcdefghijklmnopabcdefghijklmnop"]' npm run demo
+```
+
+This does not change the production OIDC host or provide enterprise
+extension enrollment. Configure and test your deployment-specific extension
+identities, bearer authenticator, and secure host separately.
+
 Store adapters implement `list(tenantId)`, `get(tenantId, id)`, `create(tenantId, input)` and `replace(tenantId, id, expectedRevision, input)`. They must scope every query to the tenant and perform the revision comparison and write atomically. `get` returns `null` for missing documents; conflicts use `StoreError` from `src/memory-store.mjs`. Reference store bounds are 100 documents per tenant, 1,000 documents total and 16 MiB of combined ID/title/content bytes. These are evaluation bounds, not production quotas or complete process-memory limits.
 
 See [the design](docs/design.md) for routes, statuses and decisions, and [specs](docs/specs.md) for test traceability. Source imports are supported directly. The package is marked `private` only to prevent accidental npm publication; its original code is covered by the root MIT license.
