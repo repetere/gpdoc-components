@@ -2,9 +2,22 @@
 
 An original, MIT-licensed foundation for portable document services in `gpdoc-components`.
 
-**v0.9 is an experimental foundation, not a production collaborative editor.** It implements a text-document API, tenant/role boundaries, revision checks, signed deployment profiles, PostgreSQL storage, strict access-token validation, authenticated Yjs collaboration rooms, browser OIDC login, server-owned account mappings, optional shared authentication state, a REST text editor, and an opt-in live text editor with authoritative Yjs documents, automatic short-lived ticket renewal, bounded reconnect, and opt-in shared-primary live synchronization. It does not include the full GPDoc application or extension.
+**v0.9 is an experimental foundation, not a production collaborative editor.** It implements a text-document API, tenant/role boundaries, revision checks, signed deployment profiles, PostgreSQL storage, strict access-token validation, authenticated Yjs collaboration rooms, browser OIDC login, server-owned account mappings, optional shared authentication state, a REST text editor, and an opt-in live text editor with authoritative Yjs documents, automatic short-lived ticket renewal, bounded reconnect, and opt-in shared-primary live synchronization. It does not include the full GPDoc application or GPEditor engine. Public source-text reference clients include the standalone VS Code extension and terminal CLI below.
 
 [OpenDoc overview](https://repetere.github.io/gpdoc-components/opendoc/) · [API design](docs/design.md) · [Deployment references](docs/deployment.md) · [Profile contract](docs/profile.md) · [PostgreSQL](docs/postgres.md) · [Authentication](docs/authentication.md) · [Collaboration](docs/collaboration.md) · [Browser login](docs/browser-login.md) · [Accounts](docs/accounts.md) · [Shared sessions](docs/shared-sessions.md) · [REST editor](docs/web-client.md) · [Live documents](docs/live-documents.md) · [Live editor](docs/live-editor.md) · [Shared live synchronization](docs/shared-collaboration.md) · [Guarded live storage](docs/guarded-live-storage.md)
+
+## Public reference clients
+
+The MIT-licensed [reference client guide](docs/reference-clients.md) explains local install/build, capability boundaries and deployment configuration.
+
+| Client | Implementation | Install / setup |
+| --- | --- | --- |
+| REST browser editor | Authenticated source text, revision-checked saves, compare on conflict | [Synthetic local editor](docs/web-client.md#opt-in-synthetic-local-editor) |
+| Live browser editor | Experimental separate Yjs document authority | [Live editor](docs/live-editor.md) |
+| VS Code | Native Markdown editor tabs, compare and explicit reviewed baseline | [Build local VSIX](vscode-extension/README.md) |
+| Terminal | Source preview, installed editor, conditional save and retained conflict drafts | [Build local tarball](terminal-editor/README.md) |
+
+The VS Code and terminal clients connect to the bearer REST contract only; neither implements browser OIDC, live Yjs editing, managed signed-profile enrollment, or the full rich GPEditor experience. No Marketplace or registry publication is required. Chrome/Safari extensions and proprietary GPEditor implementations are not distributed in this public repository.
 
 ## Deployable server
 
@@ -136,11 +149,15 @@ Open the printed loopback URL on the same computer. Choose a synthetic account a
 - Production Ping/Entra/Google interoperability, deployment-specific issuer/client registration and key rotation/revocation tests, federated logout, production session/key operations and membership administration UI. Browser login is tested against an isolated standards-based provider; this is not certification of every provider or deployment. The separate bearer adapter still requires its strict RFC 9068-style token profile.
 - Production PostgreSQL operations and upgrades, document ACL management, object-storage adapters and backup/restore validation.
 - Document-specific sharing, public-link policy, audit export, event-driven collaboration scaling and deliberate import/export between REST and live documents. Each format has a separate authority; there is no automatic synchronization or conversion.
-- Durable browser offline recovery (pending text currently remains only in the open tab), rich-text editing, configurable branding and rebrandable extension clients with managed enrollment. See the [offline recovery requirements](docs/offline-recovery.md).
+- Durable browser offline recovery (pending text currently remains only in the open tab), rich-text editing, configurable branding and rebrandable extension clients with managed enrollment. Generic REST reference clients are available, but managed deployment enrollment remains planned. See the [offline recovery requirements](docs/offline-recovery.md).
 - Executable cloud infrastructure and provider integration tests.
 - Air-gap bundle with a complete deployment SBOM/license inventory, blocked-egress tests and offline operational validation.
 
 AWS, GCP, Azure and open-source Kubernetes are **reference targets**, not deployed implementations. Read the [configuration and acceptance checklist](docs/deployment.md). No cloud account, paid resource or third-party identity application is created by this repository.
+
+## Operator-controlled configuration
+
+Use only generic examples in this repository. The deployment operator supplies actual service origins, identity-provider settings, trusted public keys, token secrets, organization labels/branding and local output paths from a controlled environment outside source control. Never commit real credentials or deployment-specific profile/brand data. The [signed profile contract](docs/profile.md) describes configuration metadata and external trust anchors, not automatic enrollment or permission grants. Reference VS Code and terminal clients accept explicit endpoints and separately obtained bearer access tokens; neither automatically consumes signed profiles. The exact extension-origin allowlist above is an optional REST integration for independently implemented browser extensions, not a released extension or enterprise enrollment flow. CORS remains independent of authentication and authorization.
 
 ## License and contribution boundary
 
