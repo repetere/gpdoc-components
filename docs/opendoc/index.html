@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="OpenDoc v0.9: an original MIT-licensed foundation for cloud-neutral document services. Run the local reference API and explore the deployment roadmap.">
+  <meta name="description" content="OpenDoc v0.9: an original MIT-licensed foundation for cloud-neutral document services. Explore the local reference, public Markdown clients, and deployment boundaries.">
   <meta name="theme-color" content="#faf9f6">
   <title>OpenDoc · An open foundation for document services</title>
   <link rel="stylesheet" href="../style.css">
@@ -15,6 +15,7 @@
   <header class="site-header">
     <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">▤</span> <b>OpenDoc</b><span class="brand-caption"> / foundation</span></a>
     <nav aria-label="Primary">
+      <a href="#clients">Clients</a>
       <a href="#status">Status</a>
       <a href="#quickstart">Quickstart</a>
       <a href="#clouds">Cloud targets</a>
@@ -30,9 +31,10 @@
         <div class="eyebrow">OPEN SOURCE · CLOUD-NEUTRAL · V0.9</div>
         <h1 id="hero-title">An open foundation<br>for <em>documents.</em></h1>
         <p class="lead">Start with a small, inspectable document service. Build toward an experience you can host, extend, and make your own.</p>
-        <p class="hero-detail">OpenDoc is an original MIT-licensed foundation: a local reference API, PostgreSQL storage, strict access-token validation, signed deployment profiles, experimental Yjs collaboration, browser sign-in, shared authentication state, and separate REST and live text editors.</p>
+        <p class="hero-detail">OpenDoc is an original MIT-licensed foundation: a local reference API, PostgreSQL storage, strict access-token validation, signed deployment profiles, experimental Yjs collaboration, browser sign-in, shared authentication state, and separate REST and live text editors, and independently implemented Markdown reference clients for VS Code and the terminal.</p>
         <div class="actions">
-          <a class="primary" href="#quickstart">Run it locally <span aria-hidden="true">↓</span></a>
+          <a class="primary" href="#clients">Explore the clients <span aria-hidden="true">↓</span></a>
+          <a href="#quickstart">Run it locally <span aria-hidden="true">↓</span></a>
           <a href="https://github.com/repetere/gpdoc-components/tree/main/opendoc">Explore the source <span aria-hidden="true">→</span></a>
           <a href="https://opendoc.repetere.net/">Open the POC <span aria-hidden="true">→</span></a>
         </div>
@@ -43,8 +45,8 @@
         <div class="blueprint-heading"><span>THE BUILDING BLOCKS</span><span aria-hidden="true">01 / 03</span></div>
         <div class="blueprint-layer blueprint-client">
           <div class="layer-index">01</div>
-          <div><h2>Your document experience</h2><p>Live text editing · VS Code planned</p></div>
-          <span class="tag available">TEXT EDITOR</span>
+          <div><h2>Your document experience</h2><p>Browser text · VS Code Markdown · terminal source</p></div>
+          <span class="tag available">REFERENCE CLIENTS</span>
         </div>
         <div class="connector" aria-hidden="true"><span></span>Clear interfaces<span></span></div>
         <div class="blueprint-layer blueprint-core">
@@ -58,8 +60,58 @@
           <div><h2>Your infrastructure</h2><p>AWS · GCP · Azure · open-source stack</p></div>
           <span class="tag planned">PLANNED</span>
         </div>
-        <figcaption id="blueprint-caption">Architecture direction. The reference API runs locally and a separate single-host Lightsail POC is available. Production deployments and cloud adapters remain unfinished.</figcaption>
+        <figcaption id="blueprint-caption">Architecture direction. Public clients use the reference service; the separate live browser editor uses its own document authority. A single-host Lightsail POC is available. Production deployments and cloud adapters remain unfinished.</figcaption>
       </figure>
+    </section>
+
+    <section class="client-section page-width" id="clients" aria-labelledby="clients-title">
+      <div class="section-heading">
+        <div><div class="eyebrow">PUBLIC CLIENTS / SOURCE BUILDS</div><h2 id="clients-title">One service.<br>Choose your editor.</h2></div>
+        <p>Run the local OpenDoc service, then try these independently implemented MIT-licensed reference clients. All are experimental and intentionally smaller than the complete GPEditor application.</p>
+      </div>
+      <div class="client-grid">
+        <article class="client-card">
+          <div class="client-heading"><span class="client-icon" aria-hidden="true">▤</span><span class="tag available">BROWSER · REST</span></div>
+          <h3>REST web editor</h3>
+          <p>Authenticated source-text editing in a browser: document list, explicit saves, and comparison with the latest revision when conflicts occur.</p>
+          <p class="client-limit">The opt-in local editor uses a synthetic identity provider; never enter real credentials.</p>
+          <div class="client-code"><pre tabindex="0" aria-label="REST browser demo command"><code>cd opendoc
+npm ci --ignore-scripts
+OPENDOC_SYNTHETIC_EDITOR=1 npm run demo:editor</code></pre></div>
+          <a class="client-link" href="https://github.com/repetere/gpdoc-components/blob/main/opendoc/docs/web-client.md">Web editor guide <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="client-card">
+          <div class="client-heading"><span class="client-icon" aria-hidden="true">〈/〉</span><span class="tag available">VS CODE · SOURCE BUILD</span></div>
+          <h3>VS Code reference extension</h3>
+          <p>Open remote Markdown in native editor tabs. List, create, edit, compare and save against exact REST revisions. Use VS Code’s own Markdown preview.</p>
+          <p class="client-limit">Requires VS Code 1.100+ and Node.js 22+. Build an unsigned local VSIX; install only if intending to replace another variant with the same identity. No extra packaging dependencies, no bundled rich editor, and no Marketplace release.</p>
+          <div class="client-code"><pre tabindex="0" aria-label="VS Code local build and install"><code>npm run package:vsix --prefix opendoc/vscode-extension
+code --install-extension opendoc/vscode-extension/dist/opendoc-0.1.0.vsix</code></pre></div>
+          <a class="client-link" href="https://github.com/repetere/gpdoc-components/tree/main/opendoc/vscode-extension">VSIX source &amp; setup <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="client-card">
+          <div class="client-heading"><span class="client-icon" aria-hidden="true">›_</span><span class="tag available">TERMINAL · SOURCE BUILD</span></div>
+          <h3>Terminal reference client</h3>
+          <p>Navigate and view Markdown in the terminal, edit through an installed editor, and explicitly submit revision-checked saves. Conflicts retain a local draft.</p>
+          <p class="client-limit">Node.js 22+; uses Nano or another installed editor, not the full GPEditor terminal UI. Protect retained local drafts.</p>
+          <div class="client-code"><pre tabindex="0" aria-label="Terminal local package and install"><code>cd opendoc/terminal-editor
+npm pack --ignore-scripts
+npm install -g ./gpdoc-opendoc-terminal-0.1.0.tgz</code></pre></div>
+          <a class="client-link" href="https://github.com/repetere/gpdoc-components/tree/main/opendoc/terminal-editor">Terminal source &amp; setup <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="client-card">
+          <div class="client-heading"><span class="client-icon" aria-hidden="true">≋</span><span class="tag available">BROWSER · EXPERIMENTAL LIVE</span></div>
+          <h3>Live text editor</h3>
+          <p>Opt into a separate Yjs document collection with concurrent text editing, durable update acknowledgements and bounded reconnect behavior.</p>
+          <p class="client-limit">Live collaboration is a separate authority, not a mode of the VS Code or terminal REST clients. No automatic REST-to-live conversion.</p>
+          <div class="client-code"><pre tabindex="0" aria-label="Live editor local demo command"><code>cd opendoc
+npm ci --ignore-scripts
+OPENDOC_SYNTHETIC_EDITOR=1 npm run demo:editor</code></pre></div>
+          <a class="client-link" href="https://github.com/repetere/gpdoc-components/blob/main/opendoc/docs/live-editor.md">Live editor guide <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+      <div class="client-boundary"><div><strong>Start with the reference service.</strong> For VS Code and terminal, connect to the explicitly selected trusted origin with an operator-issued bearer access token. The loopback-only demo prints a temporary token. No provider login or deployment enrollment is bundled into these clients.</div><a class="text-link" href="https://github.com/repetere/gpdoc-components/blob/main/opendoc/docs/reference-clients.md">Client setup &amp; capability matrix <span aria-hidden="true">→</span></a></div>
+      <p class="client-disclosure">License boundary: these source-text clients and the OpenDoc foundation are MIT licensed. This repository does not distribute the complete GPDoc or GPEditor applications, rich-editor engine, proprietary platform clients, or Chrome/Safari extensions. Native Markdown preview is supplied by the editor that hosts the reference extension.</p>
     </section>
 
     <section class="foundation-status page-width" id="status" aria-labelledby="status-title">
@@ -82,6 +134,8 @@
             <li>Browser OIDC login, protected sessions, and server-owned account mapping.</li>
             <li>Optional encrypted PostgreSQL state for shared browser authentication.</li>
             <li>Authenticated REST text editing with explicit saves and revision-conflict review.</li>
+            <li>Separate MIT-licensed VS Code and terminal Markdown reference clients for the bearer REST API.</li>
+            <li>Opt-in exact browser-extension origins on the bearer REST handler; never an authorization grant.</li>
             <li>Opt-in live text collaboration with a separate Yjs authority and persisted update acknowledgements.</li>
             <li>Automatic live-ticket renewal and bounded reconnect with visible pending-work status.</li>
             <li>Opt-in cross-instance live synchronization through one shared PostgreSQL primary.</li>
@@ -99,7 +153,7 @@
             <li>Durable browser offline recovery with explicit retention and account isolation.</li>
             <li>Production database operations and S3 / GCS / Blob storage adapters.</li>
             <li>Cloud infrastructure as code and tested deployment recipes.</li>
-            <li>Configurable branding and rebrandable VS Code clients.</li>
+            <li>Configurable branding and rebrandable VS Code clients with managed, external deployment enrollment. The generic reference extension is available; private deployment profiles are not included.</li>
             <li>Verified air-gap operation and production hardening.</li>
           </ul>
           <p class="panel-note">These are roadmap goals, not release promises. The single-host Lightsail POC exercises Keycloak login and PostgreSQL persistence; it does not establish production capacity, high availability or enterprise-provider certification.</p>
@@ -143,6 +197,10 @@ npm run demo</code></pre>
         <li><span class="architecture-number" aria-hidden="true">04</span><div><h3>Connect production services</h3><p>The PostgreSQL adapter now provides transactional document storage. Cloud object stores, hosted deployment and production operations still require implementation and validation.</p></div><span class="architecture-label">ADAPTERS</span></li>
       </ol>
       <p class="architecture-docs">Read the <a href="https://github.com/repetere/gpdoc-components/blob/main/opendoc/docs/design.md">architecture and API contract</a>, the <a href="https://github.com/repetere/gpdoc-components/blob/main/opendoc/docs/profile.md">deployment-profile trust model</a>, <a href="https://github.com/repetere/gpdoc-components/blob/main/opendoc/docs/postgres.md">PostgreSQL setup</a>, <a href="https://github.com/repetere/gpdoc-components/blob/main/opendoc/docs/authentication.md">authentication boundaries</a>, the <a href="https://github.com/repetere/gpdoc-components/blob/main/opendoc/docs/collaboration.md">experimental collaboration protocol</a>, <a href="https://github.com/repetere/gpdoc-components/blob/main/opendoc/docs/browser-login.md">browser-login setup</a>, <a href="https://github.com/repetere/gpdoc-components/blob/main/opendoc/docs/shared-sessions.md">shared sessions</a>, the <a href="https://github.com/repetere/gpdoc-components/blob/main/opendoc/docs/web-client.md">REST web editor</a>, the <a href="https://github.com/repetere/gpdoc-components/blob/main/opendoc/docs/live-editor.md">opt-in live editor</a>, or <a href="https://github.com/repetere/gpdoc-components/blob/main/opendoc/docs/guarded-live-storage.md">guarded live storage</a>.</p>
+      <div class="configuration-panel">
+        <div><div class="eyebrow">OPERATOR CONTROL / DEPLOYMENT CONFIGURATION</div><h3>Keep deployment configuration out of source.</h3><p>Use generic examples in this repository. Real endpoints, identity-provider registrations, trust keys, access-token credentials, organization identity and branding belong in the operator’s own controlled configuration. The standalone signed-profile verifier checks a closed schema against separately provisioned trust keys; it does not enroll clients or authorize documents.</p></div>
+        <div><h3>Opt in to exact origins.</h3><p>The bearer REST handler accepts separately configured literal extension origins in <code>allowedExtensionOrigins</code> (Chromium IDs or canonical Safari UUIDs). Default is empty. Never wildcard, accept opaque <code>null</code>, rewrite Origin, or use a browser origin as identity. Tenant, token, role and ETag checks remain independent and mandatory. This is a tested API integration point, not a claim of a released browser extension or validated browser-provider deployment.</p><a class="text-link" href="https://github.com/repetere/gpdoc-components/blob/main/opendoc/README.md#opt-in-browser-extension-rest-access">Origin allowlist setup <span aria-hidden="true">→</span></a></div>
+      </div>
       <p class="format-link">Working with the files themselves? The existing <a href="../#format">GPDoc Markdown reference</a> covers portable document identity and review metadata. OpenDoc adds a separate service foundation.</p>
     </section>
 
@@ -173,7 +231,7 @@ npm run demo</code></pre>
     </section>
 
     <section class="roadmap-section page-width" id="roadmap" aria-labelledby="roadmap-title">
-      <div class="roadmap-intro"><div class="eyebrow">05 / BUILD IN THE OPEN</div><h2 id="roadmap-title">Read it. Run it.<br>Help shape what comes next.</h2><p>The next steps are concrete: production identity-provider validation, object-storage adapters, collaboration scaling, rich-text and extension clients, and repeatable cloud validation.</p></div>
+      <div class="roadmap-intro"><div class="eyebrow">05 / BUILD IN THE OPEN</div><h2 id="roadmap-title">Read it. Run it.<br>Help shape what comes next.</h2><p>The next steps are concrete: production identity-provider validation, object-storage adapters, collaboration scaling, rich-text integration, more capable clients, and repeatable cloud validation.</p></div>
       <div class="resource-links">
         <a href="https://github.com/repetere/gpdoc-components/tree/main/opendoc"><span><strong>OpenDoc source</strong><small>Implementation, interfaces, and conformance tests</small></span><span aria-hidden="true">→</span></a>
         <a href="https://github.com/repetere/gpdoc-components/issues"><span><strong>Discuss the roadmap</strong><small>Propose an adapter, report an issue, or clarify a contract</small></span><span aria-hidden="true">→</span></a>
