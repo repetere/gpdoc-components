@@ -45,7 +45,7 @@ module.exports.run=async()=>{
     await vscode.commands.executeCommand('opendoc.documents.focus');
     await vscode.window.showTextDocument(editor.document,{preview:false,viewColumn:vscode.ViewColumn.One});
     if(process.env.OPENDOC_SCREENSHOT_READY){
-      await vscode.commands.executeCommand('workbench.action.closeMessages');
+      await vscode.commands.executeCommand('notifications.clearAll').catch(()=>{});
       await pause(1500);
       fs.writeFileSync(process.env.OPENDOC_SCREENSHOT_READY,'native-smoke-ready');
       await pause(15_000);
