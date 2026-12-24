@@ -2,7 +2,7 @@
 
 An original, MIT-licensed foundation for portable document services in `gpdoc-components`.
 
-**v0.9 is an experimental foundation, not a production collaborative editor.** It implements a text-document API, tenant/role boundaries, revision checks, signed deployment profiles, PostgreSQL storage, strict access-token validation, authenticated Yjs collaboration rooms, browser OIDC login, server-owned account mappings, optional shared authentication state, a REST text editor, and an opt-in live text editor with authoritative Yjs documents, automatic short-lived ticket renewal, bounded reconnect, and opt-in shared-primary live synchronization. It does not include the full GPDoc application or GPEditor engine. Public source-text reference clients include the standalone VS Code extension and terminal CLI below.
+**v0.9 is an experimental foundation, not a production collaborative editor.** It implements a text-document API, tenant/role boundaries, revision checks, signed deployment profiles, PostgreSQL storage, strict access-token validation, authenticated Yjs collaboration rooms, browser OIDC login, server-owned account mappings, optional shared authentication state, a REST text editor, and an opt-in live text editor with authoritative Yjs documents, automatic short-lived ticket renewal, bounded reconnect, and opt-in shared-primary live synchronization. It does not include the full GPDoc application. The actual shared [GPEditor WYSIWYG component](../gpeditor/README.md) is separately installable under MIT, while OpenDoc reference clients remain source-text implementations. Public source-text reference clients include the standalone VS Code extension and terminal CLI below.
 
 [OpenDoc overview](https://repetere.github.io/gpdoc-components/opendoc/) · [API design](docs/design.md) · [Deployment references](docs/deployment.md) · [Profile contract](docs/profile.md) · [PostgreSQL](docs/postgres.md) · [Authentication](docs/authentication.md) · [Collaboration](docs/collaboration.md) · [Browser login](docs/browser-login.md) · [Accounts](docs/accounts.md) · [Shared sessions](docs/shared-sessions.md) · [REST editor](docs/web-client.md) · [Live documents](docs/live-documents.md) · [Live editor](docs/live-editor.md) · [Shared live synchronization](docs/shared-collaboration.md) · [Guarded live storage](docs/guarded-live-storage.md)
 
@@ -17,7 +17,7 @@ The MIT-licensed [reference client guide](docs/reference-clients.md) explains lo
 | VS Code | Native Markdown editor tabs, compare and explicit reviewed baseline | [Build local VSIX](vscode-extension/README.md) |
 | Terminal | Source preview, installed editor, conditional save and retained conflict drafts | [Build local tarball](terminal-editor/README.md) |
 
-The VS Code and terminal clients connect to the bearer REST contract only; neither implements browser OIDC, live Yjs editing, managed signed-profile enrollment, or the full rich GPEditor experience. No Marketplace or registry publication is required. Chrome/Safari extensions and proprietary GPEditor implementations are not distributed in this public repository.
+The VS Code and terminal clients connect to the bearer REST contract only; neither implements browser OIDC, live Yjs editing, managed signed-profile enrollment, or the full rich GPEditor experience. No Marketplace or registry publication is required. Chrome/Safari extensions and the complete proprietary GPEditor applications are not distributed in this public repository. The standalone React rich editor is available as a separate MIT package.
 
 ## Deployable server
 

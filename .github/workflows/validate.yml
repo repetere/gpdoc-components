@@ -3,6 +3,24 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  gpeditor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --prefix gpeditor --ignore-scripts
+      - run: npm run typecheck --prefix gpeditor
+      - run: npm run build --prefix gpeditor
+      - run: npm run test:package --prefix gpeditor
+      - run: npx --prefix gpeditor playwright install --with-deps chromium
+      - run: npm test --prefix gpeditor
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gpeditor-browser-screenshots
+          path: gpeditor/screenshots/*.png
+          if-no-files-found: error
   opendoc:
     runs-on: ubuntu-latest
     strategy:
