@@ -1,0 +1,106 @@
+{
+  "source": {
+    "src/GpdocEditor.tsx": {
+      "gitBlob": "b8c7b308d2421bdec55d80caf44191a40d1b5d43",
+      "changes": "none"
+    },
+    "src/types.ts": {
+      "gitBlob": "df5234362117eabd09482bfaaf5898f63b6d18f5",
+      "changes": "none"
+    },
+    "src/styles/editor.css": {
+      "gitBlob": "103fbcd7e8fb515a9401b953ba0f66b49652719b",
+      "changes": "none"
+    },
+    "src/index.ts": {
+      "gitBlob": "2711e58f2ebef3e5128168321822bd9bdd484a8d",
+      "changes": "none"
+    },
+    "src/hooks/useMarkdownEditor.ts": {
+      "gitBlob": "66f5ae57eec0cd9ad5e1270967daf14ccd82140b",
+      "changes": "none"
+    },
+    "src/components/BubbleToolbar.tsx": {
+      "gitBlob": "4c680192191d14a06589da4a13f2c72b7be9d2bf",
+      "changes": "none"
+    },
+    "src/components/FloatingBlockMenu.tsx": {
+      "gitBlob": "c365ad1e18803a44d3c4694e97a65b6a0ae3b3a2",
+      "changes": "none"
+    },
+    "src/components/TableEditOverlay.tsx": {
+      "gitBlob": "6362010f7498279f347ad24e7b189469f5977ce4",
+      "changes": "none"
+    },
+    "src/components/ImageEditOverlay.tsx": {
+      "gitBlob": "4a3c3ed82fac715f8daf664ac1f18616f49d337f",
+      "changes": "none"
+    },
+    "src/components/CodeBlockCopyOverlay.tsx": {
+      "gitBlob": "8c18626b8255080a641b8b2e09f5dd87da16a866",
+      "changes": "none"
+    },
+    "src/components/CommentMarkers.tsx": {
+      "gitBlob": "02c272220ab426a9220385b16a880c785c3c3606",
+      "changes": "none"
+    },
+    "src/extensions/block-gutter.ts": {
+      "gitBlob": "520276301917f63bf50f5e13594f27b61a547d0a",
+      "changes": "none"
+    },
+    "src/extensions/search.ts": {
+      "gitBlob": "8ff5ccf0994017aa73327b93623db479f489ea1c",
+      "changes": "none"
+    },
+    "src/extensions/special-previews.ts": {
+      "gitBlob": "c9e0be111466b73dc6c733224b8e221d81ccc03a",
+      "changes": "none"
+    },
+    "src/extensions/page-break.ts": {
+      "gitBlob": "464683e72ee497ae284844cb3b3fb62402ee9377",
+      "changes": "none"
+    },
+    "src/extensions/live-collaboration-awareness.ts": {
+      "gitBlob": "ebcafa487963e702cea54687567d86aab2ecb830",
+      "changes": "none"
+    },
+    "src/extensions/inline-suggestions.ts": {
+      "gitBlob": "af3d52654f69ad1ad02b1bee302a3ee3cc4edf4d",
+      "changes": "none"
+    },
+    "src/design-theme.ts": {
+      "gitBlob": "625117c927e38014d1d7692e863b974907584325",
+      "changes": "none"
+    },
+    "src/utils/tableDisplay.ts": {
+      "gitBlob": "8dcf77beb138df2b10f08e1329a1922c8175bfa1",
+      "changes": "none"
+    },
+    "src/variable-data.ts": {
+      "gitBlob": "2341fa3ef082471503a3dc9d6d551a69058873f5",
+      "changes": "none"
+    },
+    "src/extensions/gpdoc-reference.ts": {
+      "gitBlob": "c475c5a896d8ee2bc0c2ba4364d53b5d325b3bb3",
+      "changes": "none"
+    },
+    "src/extensions/escaped-dollar.ts": {
+      "gitBlob": "02ee2957fa875e9d6b94898cac3b55000903c1d1",
+      "changes": "none"
+    },
+    "src/extensions/image.ts": {
+      "gitBlob": "cd7994a2b3ff00ef19538f14d343910d0dfcf6fe",
+      "changes": "none"
+    },
+    "src/utils/formulaMarkdown.ts": {
+      "gitBlob": "ac7d688a1c902fdbaa5df826acbe7c3b1e930dcd",
+      "changes": "none"
+    },
+    "src/utils/dollarMath.ts": {
+      "gitBlob": "85336b837b5c226d35075bffd9b9cff9ef816b5f",
+      "changes": "none"
+    }
+  },
+  "upstreamCommit": "378e1503188f87a5123fd15751afe8f35d01fc5a",
+  "license": "MIT"
+}

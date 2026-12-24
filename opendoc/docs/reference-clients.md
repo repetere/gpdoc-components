@@ -1,6 +1,6 @@
 # OpenDoc public reference clients
 
-This repository publishes the portable OpenDoc reference foundation and independently implemented MIT clients. It is not a redistribution of another editor product, and the availability of an API is not a claim of graphical editor parity or production security certification.
+This repository publishes the portable OpenDoc reference foundation and independently implemented MIT clients. It also includes the actual shared MIT GPEditor rich editing component, separately installable from the reference clients; and the availability of an API is not a claim of graphical editor parity or production security certification.
 
 | Public component | Capability | Explicit boundary |
 | --- | --- | --- |
@@ -8,6 +8,7 @@ This repository publishes the portable OpenDoc reference foundation and independ
 | OpenDoc browser web application | Markdown source editor, revision and separate Yjs live-document interfaces | Browser-session authentication; no rich-text editor engine or browser extension bundled. |
 | OpenDoc VS Code reference extension | Native Markdown tabs, listing/create/open/save, conflict comparison, explicit reviewed baseline selection | Native VS Code editing and built-in Markdown preview only; no bundled WYSIWYG/Editor-Split engine, desktop OIDC or live collaboration. |
 | OpenDoc terminal reference client | CLI/menu, escaped source viewing, local editor invocation, conditional saves and private recovery drafts | Native terminal editor controls, not a rich-rendered terminal editor. No separate WYSIWYG/Preview/Split UI or live collaboration. |
+| GPEditor React WYSIWYG component | Actual shared Markdown rich editor, local source and preview demo | Separately installable library; host supplies storage, auth, branding, optional preview renderers and integration UI. [Build and install](../../gpeditor/README.md). |
 | Extension-origin REST interoperability | Exact, opt-in Chromium/Safari extension-origin allowlist | Server compatibility only; no browser extension, signing, identity enrollment or browser permission automation. |
 
 ## Start a synthetic local reference

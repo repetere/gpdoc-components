@@ -1,0 +1,1787 @@
+/* @gpdoc/editor styles */
+
+.gpdoc-editor-root {
+  --gpdoc-bg: var(--gpdoc-editor-background, var(--gpdoc-color-background, var(--theme-background, var(--vscode-editor-background, #ffffff))));
+  --gpdoc-text: var(--gpdoc-editor-text, var(--gpdoc-color-text, var(--theme-primary-text, var(--vscode-editor-foreground, #1a1a2e))));
+  --gpdoc-border: var(--gpdoc-editor-border, var(--gpdoc-color-border, var(--theme-borders, var(--vscode-panel-border, #e2e8f0))));
+  --gpdoc-gutter-bg: var(--gpdoc-editor-gutter-background, var(--gpdoc-editor-surface, var(--gpdoc-color-surface, var(--theme-surface, var(--vscode-editorWidget-background, #f8fafc)))));
+  --gpdoc-gutter-divider: var(--gpdoc-editor-gutter-divider, var(--gpdoc-editor-border, var(--gpdoc-color-border, var(--theme-borders, var(--vscode-panel-border, #d8e1ec)))));
+  --gpdoc-gutter-text: var(--gpdoc-editor-subtext, var(--gpdoc-color-subtext, var(--theme-secondary-text, var(--vscode-descriptionForeground, #94a3b8))));
+  --gpdoc-gutter-width: 3.5rem;
+  --gpdoc-gutter-font-size: 12px;
+  --gpdoc-comment-open: #0369a1;
+  --gpdoc-comment-resolved: #047857;
+  --gpdoc-comment-open-bg: #f0f9ff;
+  --gpdoc-comment-resolved-bg: #ecfdf5;
+  --gpdoc-suggestion-added: var(--vscode-gitDecoration-addedResourceForeground, #22c55e);
+  --gpdoc-suggestion-modified: var(--vscode-gitDecoration-modifiedResourceForeground, #eab308);
+  --gpdoc-suggestion-deleted: var(--vscode-gitDecoration-deletedResourceForeground, #ef4444);
+  --gpdoc-suggestion-added-bg: rgba(34, 197, 94, 0.12);
+  --gpdoc-suggestion-modified-bg: rgba(234, 179, 8, 0.14);
+  --gpdoc-suggestion-deleted-bg: rgba(239, 68, 68, 0.12);
+  --gpdoc-accent: var(--gpdoc-editor-accent, var(--gpdoc-color-accent, var(--theme-accent, var(--vscode-textLink-foreground, #3b82f6))));
+  --gpdoc-document-accent: var(--gpdoc-accent);
+  --gpdoc-accent-hover: var(--gpdoc-editor-accent-hover, var(--gpdoc-accent));
+  --gpdoc-surface: var(--gpdoc-editor-surface, var(--gpdoc-color-surface, var(--theme-surface, var(--vscode-editorWidget-background, #f1f5f9))));
+  --gpdoc-code-bg: var(--gpdoc-editor-code-bg, var(--gpdoc-color-code-bg, var(--theme-code-bg, var(--vscode-textCodeBlock-background, #0f172a))));
+  --gpdoc-code-text: var(--gpdoc-editor-code-text, var(--gpdoc-color-code-text, var(--theme-code-text, var(--vscode-editor-foreground, #e2e8f0))));
+  --gpdoc-quote-border: var(--gpdoc-document-accent);
+  --gpdoc-table-header-background: var(--gpdoc-surface);
+  --gpdoc-table-header-text: var(--gpdoc-text);
+  --gpdoc-table-row-odd-background: transparent;
+  --gpdoc-table-row-even-background: transparent;
+  --gpdoc-code-border-radius: 0.5rem;
+  --gpdoc-code-comment: color-mix(in srgb, var(--gpdoc-code-text) 62%, #64748b);
+  --gpdoc-code-keyword: color-mix(in srgb, var(--gpdoc-code-text) 22%, #a855f7);
+  --gpdoc-code-string: color-mix(in srgb, var(--gpdoc-code-text) 22%, #16a34a);
+  --gpdoc-code-number: color-mix(in srgb, var(--gpdoc-code-text) 20%, #f97316);
+  --gpdoc-code-title: color-mix(in srgb, var(--gpdoc-code-text) 20%, #0ea5e9);
+  --gpdoc-code-meta: color-mix(in srgb, var(--gpdoc-code-text) 18%, #ec4899);
+  --gpdoc-toolbar-bg: var(--gpdoc-editor-toolbar-bg, color-mix(in srgb, var(--gpdoc-surface) 92%, var(--gpdoc-bg)));
+  --gpdoc-toolbar-text: var(--gpdoc-editor-toolbar-text, var(--gpdoc-text));
+  --gpdoc-toolbar-hover: var(--gpdoc-editor-toolbar-hover, color-mix(in srgb, var(--gpdoc-accent) 16%, var(--gpdoc-surface)));
+  --gpdoc-toolbar-active: var(--gpdoc-editor-toolbar-active, var(--gpdoc-accent));
+  --gpdoc-editor-font-body: var(--gpdoc-font-body, var(--theme-body-font, var(--vscode-font-family, system-ui, -apple-system, 'Segoe UI', sans-serif)));
+  --gpdoc-editor-font-heading: var(--gpdoc-font-heading, var(--gpdoc-editor-font-body));
+  --gpdoc-editor-font-code: var(--gpdoc-font-code, var(--theme-code-font, 'JetBrains Mono', 'Fira Code', Monaco, Consolas, monospace));
+  --gpdoc-editor-font-size: var(--gpdoc-font-size, var(--theme-font-size, 16px));
+  --gpdoc-editor-line-height: var(--gpdoc-line-height, var(--theme-line-height, 1.6));
+  --gpdoc-pane-padding: 16px;
+  --gpdoc-content-padding: 24px;
+  --gpdoc-content-max-width: var(--theme-content-width, 800px);
+  --gpdoc-heading-font-weight: 700;
+  --gpdoc-paragraph-spacing: 0.75rem;
+  --gpdoc-list-indent: 1.5rem;
+  --gpdoc-shell-border-width: 1px;
+  --gpdoc-shell-radius: 0.5rem;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--gpdoc-bg);
+  color: var(--gpdoc-text);
+  font-family: var(--gpdoc-editor-font-body);
+  font-size: var(--gpdoc-editor-font-size);
+  line-height: var(--gpdoc-editor-line-height);
+  border: var(--gpdoc-shell-border-width) solid var(--gpdoc-border);
+  border-radius: var(--gpdoc-shell-radius);
+  box-sizing: border-box;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.gpdoc-editor-root.gpdoc-dark {
+  --gpdoc-bg: #182130;
+  --gpdoc-text: #eef4fb;
+  --gpdoc-border: #344257;
+  --gpdoc-gutter-bg: #151e2c;
+  --gpdoc-gutter-divider: #344257;
+  --gpdoc-gutter-text: #9aabc0;
+  --gpdoc-accent: #8bb8ff;
+  --gpdoc-document-accent: #8bb8ff;
+  --gpdoc-accent-hover: #b7d1ff;
+  --gpdoc-surface: #223044;
+  --gpdoc-code-bg: #0d1522;
+  --gpdoc-code-text: #e7eef9;
+  --gpdoc-toolbar-bg: #1d293a;
+  --gpdoc-toolbar-text: #eef4fb;
+  --gpdoc-toolbar-hover: #2c405b;
+  --gpdoc-toolbar-active: #3975c6;
+  --gpdoc-comment-open: #7dd3fc;
+  --gpdoc-comment-resolved: #6ee7b7;
+  --gpdoc-comment-open-bg: #0c4a6e;
+  --gpdoc-comment-resolved-bg: #064e3b;
+}
+
+.gpdoc-editor-root.gpdoc-pageless {
+  --gpdoc-shell-border-width: 0px;
+  --gpdoc-shell-radius: 0px;
+
+  background: transparent;
+  overflow: visible;
+}
+
+.gpdoc-web-editor-shell {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  min-height: 100%;
+}
+
+.gpdoc-web-editor-shell.is-resizing,
+.gpdoc-web-editor-shell.is-resizing * {
+  cursor: ew-resize !important;
+  user-select: none;
+}
+
+.gpdoc-web-editor.gpdoc-editor-root {
+  width: 100%;
+  max-width: 100%;
+  /* @spec EDITOR-GPDOC-GUTTER-018, EDITOR-GPDOC-GUTTER-021 */
+  align-self: flex-start;
+  flex: 0 0 auto;
+  height: auto;
+  min-height: 100%;
+  margin-inline: auto;
+  transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.gpdoc-web-editor.gpdoc-page-frame-visible {
+  --gpdoc-shell-border-width: 1px;
+  --gpdoc-shell-radius: 1rem;
+
+  border: 1px solid color-mix(in srgb, var(--gpdoc-border) 88%, transparent);
+  border-radius: 1rem;
+  background: var(--gpdoc-editor-page-background, var(--gpdoc-bg));
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.gpdoc-web-editor.gpdoc-page-frame-visible .tiptap {
+  background: var(--gpdoc-editor-page-background, var(--gpdoc-bg));
+}
+
+.gpdoc-web-editor.gpdoc-page-frame-hidden {
+  --gpdoc-shell-border-width: 0px;
+  --gpdoc-shell-radius: 0px;
+
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.gpdoc-web-editor-width-handle {
+  position: absolute;
+  top: 1rem;
+  bottom: 1rem;
+  width: 24px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: ew-resize;
+  opacity: 0.82;
+  z-index: 12;
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.gpdoc-web-editor-width-handle-pill {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 88px;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  background: color-mix(in srgb, var(--gpdoc-toolbar-bg) 94%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gpdoc-border) 80%, transparent);
+  box-shadow: none;
+}
+
+.gpdoc-web-editor-width-handle-grip {
+  width: 4px;
+  height: 42px;
+  border-radius: 999px;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--gpdoc-accent) 86%, white) 0 4px,
+      transparent 4px 8px
+    );
+}
+
+.gpdoc-web-editor-width-handle-left {
+  left: 0;
+  transform: translateX(-50%);
+}
+
+.gpdoc-web-editor-width-handle-right {
+  right: 0;
+  transform: translateX(50%);
+}
+
+.gpdoc-web-editor-width-handle:hover .gpdoc-web-editor-width-handle-pill,
+.gpdoc-web-editor-width-handle:focus-visible .gpdoc-web-editor-width-handle-pill,
+.gpdoc-web-editor-shell.is-resizing .gpdoc-web-editor-width-handle-pill {
+  background: color-mix(in srgb, var(--gpdoc-toolbar-bg) 98%, var(--gpdoc-surface));
+  border-color: color-mix(in srgb, var(--gpdoc-accent) 55%, var(--gpdoc-border));
+  box-shadow: none;
+}
+
+.gpdoc-web-editor-width-handle:hover .gpdoc-web-editor-width-handle-grip,
+.gpdoc-web-editor-width-handle:focus-visible .gpdoc-web-editor-width-handle-grip,
+.gpdoc-web-editor-shell.is-resizing .gpdoc-web-editor-width-handle-grip {
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--gpdoc-accent) 96%, white) 0 4px,
+      transparent 4px 8px
+    );
+}
+
+.gpdoc-web-editor-width-handle:focus-visible {
+  opacity: 1;
+  outline: none;
+}
+
+.gpdoc-web-editor-shell:hover .gpdoc-web-editor-width-handle,
+.gpdoc-web-editor-shell.is-resizing .gpdoc-web-editor-width-handle {
+  opacity: 1;
+}
+
+.gpdoc-web-editor-width-hint {
+  position: absolute;
+  top: 0.85rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.38rem 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--gpdoc-border) 82%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--gpdoc-toolbar-bg) 95%, var(--gpdoc-bg));
+  color: var(--gpdoc-toolbar-text);
+  font-size: 0.72rem;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0.9;
+  box-shadow: none;
+  z-index: 13;
+  transition: opacity 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+}
+
+.gpdoc-web-editor-width-hint-text {
+  color: color-mix(in srgb, var(--gpdoc-toolbar-text) 88%, var(--gpdoc-border));
+}
+
+.gpdoc-web-editor-width-hint-value {
+  font-family: var(--gpdoc-editor-font-code);
+  font-size: 0.7rem;
+  color: var(--gpdoc-toolbar-text);
+}
+
+.gpdoc-web-editor-shell:hover .gpdoc-web-editor-width-hint,
+.gpdoc-web-editor-shell:focus-within .gpdoc-web-editor-width-hint,
+.gpdoc-web-editor-shell.is-resizing .gpdoc-web-editor-width-hint {
+  opacity: 1;
+  box-shadow: none;
+}
+
+.gpdoc-web-editor-width-readout {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, calc(-100% - 0.35rem));
+  padding: 0.3rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--gpdoc-border) 88%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--gpdoc-toolbar-bg) 96%, var(--gpdoc-bg));
+  color: var(--gpdoc-toolbar-text);
+  font-family: var(--gpdoc-editor-font-code);
+  font-size: 0.75rem;
+  line-height: 1;
+  pointer-events: none;
+  z-index: 13;
+}
+
+.gpdoc-comment-markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 35;
+}
+
+.gpdoc-comment-marker-btn {
+  position: absolute;
+  right: 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.45rem;
+  border: 1px solid color-mix(in srgb, var(--gpdoc-comment-open) 70%, var(--gpdoc-border));
+  border-radius: 999px;
+  background: var(--gpdoc-comment-open-bg);
+  color: var(--gpdoc-comment-open);
+  font-family: var(--gpdoc-editor-font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: none;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translateY(-50%);
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.gpdoc-comment-marker-btn:hover,
+.gpdoc-comment-marker-btn-active {
+  border-color: var(--gpdoc-comment-open);
+  background: color-mix(in srgb, var(--gpdoc-comment-open-bg) 86%, var(--gpdoc-bg));
+  color: var(--gpdoc-comment-open);
+}
+
+.gpdoc-comment-marker-btn:focus-visible {
+  border-color: var(--gpdoc-comment-open);
+  outline: 2px solid var(--gpdoc-accent);
+  outline-offset: 2px;
+}
+
+.gpdoc-comment-marker-btn[data-resolved="true"] {
+  border-color: color-mix(in srgb, var(--gpdoc-comment-resolved) 58%, var(--gpdoc-border));
+  background: var(--gpdoc-comment-resolved-bg);
+  color: var(--gpdoc-comment-resolved);
+}
+
+.gpdoc-comment-marker-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: currentColor;
+  flex: 0 0 auto;
+}
+
+.gpdoc-comment-marker-count {
+  min-width: 0.5rem;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .gpdoc-comment-marker-btn {
+    right: 0.25rem;
+    min-width: 1.8rem;
+    height: 1.8rem;
+    padding: 0 0.35rem;
+  }
+}
+
+/* EditorContent wrapper -- make it fill and scroll */
+.gpdoc-editor-root > .tiptap-container,
+.gpdoc-editor-root > div:last-child {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overscroll-behavior-y: contain;
+}
+
+.gpdoc-editor-root.gpdoc-pageless > .tiptap-container,
+.gpdoc-editor-root.gpdoc-pageless > div:last-child {
+  overflow: visible;
+}
+
+/* ProseMirror container */
+.gpdoc-editor-root .tiptap {
+  outline: none;
+  flex: 1 0 auto;
+  overflow: visible;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: var(--gpdoc-pane-padding) var(--gpdoc-content-padding) calc(var(--gpdoc-pane-padding) + 2rem);
+  min-height: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  cursor: text;
+  position: relative;
+  z-index: 1;
+  background: var(--gpdoc-bg);
+  color: var(--gpdoc-text);
+  caret-color: var(--gpdoc-text);
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.gpdoc-editor-root .tiptap p,
+.gpdoc-editor-root .tiptap li,
+.gpdoc-editor-root .tiptap blockquote,
+.gpdoc-editor-root .tiptap h1,
+.gpdoc-editor-root .tiptap h2,
+.gpdoc-editor-root .tiptap h3,
+.gpdoc-editor-root .tiptap h4,
+.gpdoc-editor-root .tiptap h5,
+.gpdoc-editor-root .tiptap h6 {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.gpdoc-editor-root.gpdoc-pageless .tiptap {
+  width: 100%;
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+  box-sizing: border-box;
+  overscroll-behavior-y: auto;
+}
+
+.gpdoc-editor-root.gpdoc-pageless.gpdoc-page-frame-hidden .tiptap {
+  background-color: transparent;
+}
+
+.gpdoc-editor-root.gpdoc-pageless .tiptap > * {
+  width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+  box-sizing: border-box;
+}
+
+/* @spec EDITOR-GPDOC-LAYOUT-001, EDITOR-GPDOC-LAYOUT-002, EDITOR-GPDOC-LAYOUT-003 */
+.gpdoc-editor-root .tiptap > *:not(.tableWrapper) {
+  width: 100%;
+  min-width: 0;
+  max-width: min(100%, var(--gpdoc-content-max-width));
+  box-sizing: border-box;
+}
+
+.gpdoc-editor-root.gpdoc-fit-content-to-window .tiptap > *:not(.tableWrapper) {
+  max-width: 100%;
+}
+
+.gpdoc-editor-root.gpdoc-fit-content-to-window.gpdoc-gutter-visible .gpdoc-gutter-row {
+  max-width: 100%;
+}
+
+/* When gutter is visible, add left padding for gutter */
+.gpdoc-editor-root.gpdoc-gutter-visible .tiptap {
+  /* @spec EDITOR-GPDOC-GUTTER-018 */
+  padding-left: calc(var(--gpdoc-gutter-width) + var(--gpdoc-content-padding));
+  background-image: linear-gradient(
+    to right,
+    var(--gpdoc-gutter-bg) 0,
+    var(--gpdoc-gutter-bg) var(--gpdoc-gutter-width),
+    var(--gpdoc-gutter-divider) var(--gpdoc-gutter-width),
+    var(--gpdoc-gutter-divider) calc(var(--gpdoc-gutter-width) + 1px),
+    transparent calc(var(--gpdoc-gutter-width) + 1px)
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+/* ========== Gutter ========== */
+
+.gpdoc-editor-root.gpdoc-gutter-visible .gpdoc-gutter-row {
+  position: relative;
+  width: 100%;
+  max-width: var(--gpdoc-content-max-width);
+  box-sizing: border-box;
+}
+
+.gpdoc-editor-root.gpdoc-gutter-visible .gpdoc-gutter-row::before {
+  content: attr(data-gpdoc-line);
+  position: absolute;
+  top: 0;
+  left: calc(-1 * var(--gpdoc-gutter-width) - var(--gpdoc-content-padding));
+  width: var(--gpdoc-gutter-width);
+  text-align: right;
+  padding-right: 0.75rem;
+  padding-top: 1px;
+  color: var(--gpdoc-gutter-text);
+  font-family: var(--gpdoc-editor-font-code);
+  font-size: var(--gpdoc-gutter-font-size);
+  line-height: 1.2;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: auto;
+  cursor: pointer;
+  box-sizing: border-box;
+  z-index: 2;
+}
+
+.gpdoc-editor-root.gpdoc-gutter-visible .gpdoc-gutter-row.gpdoc-comment-line,
+.gpdoc-editor-root.gpdoc-gutter-visible .gpdoc-gutter-row.gpdoc-comment-resolved-line,
+.gpdoc-editor-root.gpdoc-gutter-visible .gpdoc-gutter-row.gpdoc-suggestion-line {
+  border-radius: 0.25rem;
+}
+
+.gpdoc-editor-root.gpdoc-gutter-visible .gpdoc-gutter-row.gpdoc-suggestion-added-line {
+  --gpdoc-row-suggestion-color: var(--gpdoc-suggestion-added);
+  --gpdoc-row-suggestion-bg: var(--gpdoc-suggestion-added-bg);
+}
+
+.gpdoc-editor-root.gpdoc-gutter-visible .gpdoc-gutter-row.gpdoc-suggestion-modified-line {
+  --gpdoc-row-suggestion-color: var(--gpdoc-suggestion-modified);
+  --gpdoc-row-suggestion-bg: var(--gpdoc-suggestion-modified-bg);
+}
+
+.gpdoc-editor-root.gpdoc-gutter-visible .gpdoc-gutter-row.gpdoc-suggestion-deleted-line {
+  --gpdoc-row-suggestion-color: var(--gpdoc-suggestion-deleted);
+  --gpdoc-row-suggestion-bg: var(--gpdoc-suggestion-deleted-bg);
+}
+
+.gpdoc-editor-root.gpdoc-gutter-visible .gpdoc-gutter-row.gpdoc-suggestion-line {
+  background: var(--gpdoc-row-suggestion-bg, transparent);
+  box-shadow: inset 3px 0 0 0 var(--gpdoc-row-suggestion-color, transparent);
+}
+
+.gpdoc-editor-root.gpdoc-gutter-visible .gpdoc-gutter-row.gpdoc-suggestion-line:not(.gpdoc-comment-line):not(.gpdoc-comment-resolved-line)::before {
+  color: var(--gpdoc-row-suggestion-color, var(--gpdoc-gutter-text));
+  font-weight: 600;
+}
+
+.gpdoc-editor-root.gpdoc-gutter-visible .gpdoc-gutter-row.gpdoc-comment-line {
+  background: var(--gpdoc-comment-open-bg);
+  box-shadow: inset 3px 0 0 0 var(--gpdoc-comment-open);
+}
+
+.gpdoc-editor-root.gpdoc-gutter-visible .gpdoc-gutter-row.gpdoc-comment-resolved-line {
+  background: var(--gpdoc-comment-resolved-bg);
+  box-shadow: inset 3px 0 0 0 var(--gpdoc-comment-resolved);
+}
+
+.gpdoc-editor-root.gpdoc-gutter-visible .gpdoc-gutter-row.gpdoc-comment-line.gpdoc-suggestion-line {
+  box-shadow:
+    inset 3px 0 0 0 var(--gpdoc-comment-open),
+    inset -3px 0 0 0 var(--gpdoc-row-suggestion-color, transparent);
+}
+
+.gpdoc-editor-root.gpdoc-gutter-visible .gpdoc-gutter-row.gpdoc-comment-resolved-line.gpdoc-suggestion-line {
+  box-shadow:
+    inset 3px 0 0 0 var(--gpdoc-comment-resolved),
+    inset -3px 0 0 0 var(--gpdoc-row-suggestion-color, transparent);
+}
+
+.gpdoc-editor-root.gpdoc-gutter-visible .gpdoc-gutter-row.gpdoc-comment-line::before {
+  color: var(--gpdoc-comment-open);
+  font-weight: 600;
+}
+
+.gpdoc-editor-root.gpdoc-gutter-visible .gpdoc-gutter-row.gpdoc-comment-resolved-line::before {
+  color: var(--gpdoc-comment-resolved);
+  font-weight: 600;
+}
+
+.gpdoc-editor-root.gpdoc-gutter-visible .gpdoc-gutter-row.gpdoc-comment-line::after,
+.gpdoc-editor-root.gpdoc-gutter-visible .gpdoc-gutter-row.gpdoc-comment-resolved-line::after {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--gpdoc-gutter-width) - var(--gpdoc-content-padding) + 0.35rem);
+  top: 0.45rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.gpdoc-editor-root.gpdoc-gutter-visible .gpdoc-gutter-row.gpdoc-comment-line::after {
+  background: var(--gpdoc-comment-open);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--gpdoc-bg) 65%, transparent);
+}
+
+.gpdoc-editor-root.gpdoc-gutter-visible .gpdoc-gutter-row.gpdoc-comment-resolved-line::after {
+  background: var(--gpdoc-comment-resolved);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--gpdoc-bg) 65%, transparent);
+}
+
+/* ========== Typography ========== */
+
+.gpdoc-editor-root .tiptap p {
+  margin: 0 0 var(--gpdoc-paragraph-spacing);
+}
+
+.gpdoc-editor-root .tiptap h1,
+.gpdoc-editor-root .tiptap h2,
+.gpdoc-editor-root .tiptap h3,
+.gpdoc-editor-root .tiptap h4,
+.gpdoc-editor-root .tiptap h5,
+.gpdoc-editor-root .tiptap h6 {
+  font-family: var(--gpdoc-editor-font-heading);
+}
+
+.gpdoc-editor-root .tiptap h1 {
+  font-size: 2em;
+  font-weight: var(--gpdoc-heading-font-weight);
+  margin: 24px 0 16px;
+  line-height: 1.25;
+  border-bottom: 1px solid var(--gpdoc-border);
+  padding-bottom: 8px;
+}
+
+.gpdoc-editor-root .tiptap h2 {
+  font-size: 1.5em;
+  font-weight: var(--gpdoc-heading-font-weight);
+  margin: 24px 0 16px;
+  line-height: 1.25;
+  border-bottom: 1px solid var(--gpdoc-border);
+  padding-bottom: 6px;
+}
+
+.gpdoc-editor-root .tiptap h3 {
+  font-size: 1.25em;
+  font-weight: var(--gpdoc-heading-font-weight);
+  margin: 24px 0 16px;
+  line-height: 1.25;
+}
+
+.gpdoc-editor-root .tiptap h4,
+.gpdoc-editor-root .tiptap h5,
+.gpdoc-editor-root .tiptap h6 {
+  font-size: 1.1em;
+  font-weight: var(--gpdoc-heading-font-weight);
+  margin: 24px 0 16px;
+  line-height: 1.25;
+}
+
+/* Lists */
+.gpdoc-editor-root .tiptap ul,
+.gpdoc-editor-root .tiptap ol {
+  padding-left: var(--gpdoc-list-indent);
+  margin: 0 0 16px;
+}
+
+.gpdoc-editor-root .tiptap li {
+  margin: 0 0 8px;
+}
+
+.gpdoc-editor-root .tiptap li p {
+  margin: 0 0 8px;
+}
+
+/* Task lists */
+.gpdoc-editor-root .tiptap ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0;
+}
+
+.gpdoc-editor-root .tiptap ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.gpdoc-editor-root .tiptap ul[data-type="taskList"] li label {
+  flex-shrink: 0;
+  margin-top: 0.25rem;
+}
+
+/* Blockquote */
+.gpdoc-editor-root .tiptap blockquote {
+  margin: 16px 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--gpdoc-quote-border);
+  background: var(--gpdoc-surface);
+  border-radius: 0 0.375rem 0.375rem 0;
+}
+
+/* Code */
+/* @spec EDITOR-GPDOC-PREVIEW-007 */
+.gpdoc-editor-root .tiptap code {
+  background: var(--gpdoc-code-bg);
+  color: var(--gpdoc-code-text);
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  font-family: var(--gpdoc-editor-font-code);
+  font-size: 0.9em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.gpdoc-editor-root .tiptap pre {
+  background: var(--gpdoc-code-bg);
+  color: var(--gpdoc-code-text);
+  padding: 1rem;
+  border-radius: var(--gpdoc-code-border-radius);
+  overflow-x: auto;
+  margin: 16px 0;
+  font-family: var(--gpdoc-editor-font-code);
+  font-size: 0.9em;
+  line-height: 1.6;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/* @spec EDITOR-GPDOC-PREVIEW-005
+ * Lowlight emits Highlight.js token classes. Keep the palette scoped to the
+ * editor so a host stylesheet cannot turn a readable code block monochrome. */
+.gpdoc-editor-root .tiptap pre code .hljs-comment,
+.gpdoc-editor-root .tiptap pre code .hljs-quote {
+  color: var(--gpdoc-code-comment);
+  font-style: italic;
+}
+
+.gpdoc-editor-root .tiptap pre code .hljs-keyword,
+.gpdoc-editor-root .tiptap pre code .hljs-selector-tag,
+.gpdoc-editor-root .tiptap pre code .hljs-literal,
+.gpdoc-editor-root .tiptap pre code .hljs-built_in {
+  color: var(--gpdoc-code-keyword);
+}
+
+.gpdoc-editor-root .tiptap pre code .hljs-string,
+.gpdoc-editor-root .tiptap pre code .hljs-regexp,
+.gpdoc-editor-root .tiptap pre code .hljs-addition,
+.gpdoc-editor-root .tiptap pre code .hljs-attr {
+  color: var(--gpdoc-code-string);
+}
+
+.gpdoc-editor-root .tiptap pre code .hljs-number,
+.gpdoc-editor-root .tiptap pre code .hljs-symbol,
+.gpdoc-editor-root .tiptap pre code .hljs-bullet {
+  color: var(--gpdoc-code-number);
+}
+
+.gpdoc-editor-root .tiptap pre code .hljs-title,
+.gpdoc-editor-root .tiptap pre code .hljs-title.function_,
+.gpdoc-editor-root .tiptap pre code .hljs-function .hljs-title,
+.gpdoc-editor-root .tiptap pre code .hljs-type,
+.gpdoc-editor-root .tiptap pre code .hljs-class .hljs-title {
+  color: var(--gpdoc-code-title);
+}
+
+.gpdoc-editor-root .tiptap pre code .hljs-meta,
+.gpdoc-editor-root .tiptap pre code .hljs-meta .hljs-keyword,
+.gpdoc-editor-root .tiptap pre code .hljs-attribute {
+  color: var(--gpdoc-code-meta);
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-render-preview {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: var(--gpdoc-content-max-width);
+  box-sizing: border-box;
+  margin: 16px 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--gpdoc-border);
+  border-radius: 0.5rem;
+  background: var(--gpdoc-surface);
+  color: var(--gpdoc-text);
+  overflow: visible;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-render-preview.gpdoc-render-preview-plain {
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  max-width: none;
+  overflow: visible;
+}
+
+.gpdoc-editor-root .tiptap pre.gpdoc-mermaid-source-hidden {
+  display: none !important;
+}
+
+.gpdoc-editor-root .tiptap p.gpdoc-formula-source-hidden {
+  display: none !important;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-embed-source-hidden {
+  display: none !important;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-formula-inline-source-hidden {
+  display: none !important;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-variable-inline-source-hidden {
+  display: none !important;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-render-preview .gpdoc-preview-placeholder {
+  color: var(--gpdoc-gutter-text);
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-render-preview .gpdoc-preview-content {
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-embed-preview-host {
+  display: block;
+  width: 100%;
+  margin: 16px 0;
+}
+
+.gpdoc-editor-root.gpdoc-gutter-visible .gpdoc-embed-preview-host {
+  position: relative;
+}
+
+.gpdoc-editor-root.gpdoc-gutter-visible .gpdoc-embed-preview-host::before {
+  content: attr(data-gpdoc-embed-cue);
+  position: absolute;
+  top: 0.55rem;
+  left: calc(-1 * var(--gpdoc-gutter-width) - var(--gpdoc-content-padding) + 0.25rem);
+  min-width: calc(var(--gpdoc-gutter-width) - 0.85rem);
+  padding: 0.2rem 0.35rem;
+  border: 1px solid color-mix(in srgb, var(--gpdoc-accent) 40%, var(--gpdoc-border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--gpdoc-accent) 12%, var(--gpdoc-bg));
+  color: var(--gpdoc-accent);
+  font-family: var(--gpdoc-editor-font-code);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  box-sizing: border-box;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-embed {
+  margin: 0;
+  color: var(--gpdoc-text);
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-embed.gpdoc-embed-frame-enabled {
+  border: 1px solid var(--gpdoc-border);
+  border-radius: 0.75rem;
+  background: var(--gpdoc-bg);
+  overflow: hidden;
+  box-shadow: none;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-embed-frame-wrapper {
+  width: 100%;
+  background: var(--gpdoc-bg);
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-embed-frame {
+  width: 100%;
+  min-height: 100%;
+  border: none;
+  background: transparent;
+  box-sizing: border-box;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-embed-frame > :first-child {
+  margin-top: 0;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-embed-frame > :last-child {
+  margin-bottom: 0;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-embed-footer {
+  padding: 10px 16px;
+  background: var(--gpdoc-surface);
+  border-top: 1px solid var(--gpdoc-border);
+  text-align: right;
+  font-weight: 600;
+  color: var(--gpdoc-accent);
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-embed.gpdoc-embed-frame-disabled {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-embed.gpdoc-embed-frame-disabled .gpdoc-embed-frame-wrapper {
+  background: transparent;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-embed.gpdoc-embed-frame-disabled .gpdoc-embed-frame {
+  padding: 0;
+  overflow: visible;
+  height: auto;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-preview-actions {
+  position: absolute;
+  top: 2.55rem;
+  right: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  z-index: 5;
+  max-width: min(100% - 1rem, 38rem);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease, visibility 0.12s ease;
+  visibility: hidden;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-preview-controls-toggle {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 6;
+  border: 1px solid var(--gpdoc-border);
+  border-radius: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  background: var(--gpdoc-bg);
+  color: var(--gpdoc-text);
+  cursor: pointer;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  transition: background-color 0.12s ease, opacity 0.12s ease;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-preview-controls-toggle[data-control-state="closed"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-preview-controls-icon {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  pointer-events: none;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-preview-action-btn {
+  border: 1px solid var(--gpdoc-border);
+  border-radius: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  background: var(--gpdoc-bg);
+  color: var(--gpdoc-text);
+  cursor: pointer;
+  transition: opacity 0.12s ease, background-color 0.12s ease;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-preview-remove-btn {
+  color: #b91c1c;
+  border-color: color-mix(in srgb, #b91c1c 28%, var(--gpdoc-border));
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-render-preview.gpdoc-controls-visible .gpdoc-preview-actions,
+.gpdoc-editor-root .tiptap .gpdoc-preview-actions:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-preview-controls-toggle:hover,
+.gpdoc-editor-root .tiptap .gpdoc-preview-action-btn:hover {
+  background: var(--gpdoc-surface);
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-preview-download-group {
+  position: relative;
+  display: inline-flex;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-preview-download-menu {
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  right: 0;
+  z-index: 20;
+  display: none;
+  min-width: 8.5rem;
+  padding: 0.25rem;
+  border: 1px solid var(--gpdoc-border);
+  border-radius: 0.35rem;
+  background: var(--gpdoc-bg);
+  box-shadow: 0 0.4rem 1rem rgba(15, 23, 42, 0.16);
+  gap: 0.2rem;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-preview-download-group.is-open .gpdoc-preview-download-menu {
+  display: grid;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-preview-download-option {
+  border: 0;
+  border-radius: 0.25rem;
+  padding: 0.25rem 0.45rem;
+  background: transparent;
+  color: var(--gpdoc-text);
+  cursor: pointer;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-preview-download-option:hover,
+.gpdoc-editor-root .tiptap .gpdoc-preview-download-option:focus {
+  background: var(--gpdoc-surface);
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-mermaid-preview svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-mermaid-preview .gpdoc-preview-content {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-katex-preview.block .katex-display {
+  margin: 0;
+}
+
+.gpdoc-mermaid-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: rgba(15, 23, 42, 0.32);
+}
+
+.gpdoc-mermaid-modal {
+  position: relative;
+  width: min(96vw, 1440px);
+  height: min(86vh, 920px);
+  overflow: hidden;
+  border: 2px solid var(--gpdoc-accent, #0969da);
+  border-radius: 0.35rem;
+  background: var(--gpdoc-bg, #ffffff);
+  box-shadow: 0 1rem 3rem rgba(15, 23, 42, 0.24);
+}
+
+.gpdoc-mermaid-modal-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 4;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid var(--gpdoc-border, #d0d7de);
+  border-radius: 0.35rem;
+  background: var(--gpdoc-bg, #ffffff);
+  color: var(--gpdoc-text, #24292f);
+  cursor: pointer;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.gpdoc-mermaid-modal-viewport {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: grab;
+}
+
+.gpdoc-mermaid-modal-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.gpdoc-mermaid-modal-canvas {
+  transform-origin: center center;
+  transition: transform 0.08s ease;
+  will-change: transform;
+}
+
+.gpdoc-mermaid-modal-canvas svg {
+  display: block;
+  max-width: none;
+  height: auto;
+}
+
+.gpdoc-mermaid-viewer-controls {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: repeat(3, 2.35rem);
+  gap: 0.25rem;
+}
+
+.gpdoc-mermaid-viewer-control-btn {
+  width: 2.35rem;
+  height: 2.35rem;
+  border: 1px solid var(--gpdoc-border, #d0d7de);
+  border-radius: 0.35rem;
+  background: color-mix(in srgb, var(--gpdoc-bg, #ffffff) 92%, transparent);
+  color: var(--gpdoc-text, #24292f);
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 0.2rem 0.75rem rgba(15, 23, 42, 0.1);
+}
+
+.gpdoc-mermaid-modal-close:hover,
+.gpdoc-mermaid-viewer-control-btn:hover {
+  background: var(--gpdoc-surface, #f6f8fa);
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-katex-preview.inline {
+  display: inline-block;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-inline-katex-preview {
+  display: inline-flex;
+  align-items: baseline;
+  vertical-align: baseline;
+  margin: 0 0.08em;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-inline-katex-preview[data-gpdoc-inline-editable="true"] {
+  cursor: pointer;
+  border-radius: 0.35rem;
+  padding: 0.04rem 0.18rem;
+  transition: background-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-inline-katex-preview[data-gpdoc-inline-editable="true"]:hover,
+.gpdoc-editor-root .tiptap .gpdoc-inline-katex-preview[data-gpdoc-inline-editable="true"]:focus-visible {
+  background: var(--gpdoc-surface);
+  box-shadow: 0 0 0 1px var(--gpdoc-border);
+  outline: none;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-inline-katex-preview .katex {
+  font-size: 1em;
+  pointer-events: none;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-inline-variable-preview {
+  display: inline;
+  vertical-align: baseline;
+  margin: 0 0.08em;
+  padding: 0 0.18rem;
+  border-radius: 0.28rem;
+  background: color-mix(in srgb, var(--gpdoc-accent) 8%, transparent);
+  color: var(--gpdoc-text);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: color-mix(in srgb, var(--gpdoc-accent) 70%, transparent);
+  text-underline-offset: 0.12em;
+  transition: background-color 0.12s ease, box-shadow 0.12s ease, text-decoration-color 0.12s ease;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-inline-variable-preview:hover,
+.gpdoc-editor-root .tiptap .gpdoc-inline-variable-preview:focus-visible {
+  background: color-mix(in srgb, var(--gpdoc-accent) 14%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gpdoc-accent) 38%, transparent);
+  text-decoration-color: var(--gpdoc-accent);
+  outline: none;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-inline-variable-preview-unresolved {
+  background: color-mix(in srgb, var(--gpdoc-surface) 84%, var(--gpdoc-bg));
+  color: var(--gpdoc-gutter-text);
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-preview-error {
+  color: var(--vscode-errorForeground, #ef4444);
+  font-family: var(--gpdoc-editor-font-code);
+  font-size: 0.85em;
+  white-space: pre-wrap;
+}
+
+.gpdoc-editor-root .tiptap pre code {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  color: inherit;
+  font-size: inherit;
+  white-space: inherit;
+  overflow-wrap: inherit;
+  word-break: inherit;
+}
+
+/* Links */
+.gpdoc-editor-root .tiptap a {
+  color: var(--gpdoc-document-accent);
+  text-decoration: underline;
+  text-decoration-color: var(--gpdoc-document-accent);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* Horizontal rule */
+.gpdoc-editor-root .tiptap hr {
+  border: none;
+  border-top: 1px solid var(--gpdoc-border);
+  margin: 1.5rem 0;
+}
+
+/* Page break */
+.gpdoc-editor-root .tiptap .gpdoc-page-break {
+  display: block;
+  width: 100%;
+  max-width: var(--gpdoc-content-max-width);
+  height: 0;
+  margin: 2rem 0;
+  border: none;
+  border-top: 1px dashed var(--gpdoc-border);
+  position: relative;
+  color: var(--gpdoc-gutter-text);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-page-break::after {
+  content: "Page break";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -50%);
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--gpdoc-border);
+  border-radius: 999px;
+  background: var(--gpdoc-bg);
+  color: var(--gpdoc-gutter-text);
+  font-family: var(--gpdoc-editor-font-code);
+  font-size: 0.72rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+@media print {
+  .gpdoc-editor-root .tiptap .gpdoc-page-break {
+    margin: 0;
+    border: 0;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .gpdoc-editor-root .tiptap .gpdoc-page-break::after {
+    display: none;
+  }
+}
+
+/* Table */
+.gpdoc-editor-root .tiptap .tableWrapper {
+  width: 100%;
+  max-width: 100%;
+  margin: 16px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  min-width: 0;
+}
+
+.gpdoc-editor-root .tiptap table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+  margin: 16px 0;
+  border: none;
+  overflow: hidden;
+}
+
+.gpdoc-editor-root .tiptap .tableWrapper table {
+  margin: 0;
+}
+
+.gpdoc-editor-root .tiptap th,
+.gpdoc-editor-root .tiptap td {
+  border: none;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  background: transparent;
+  vertical-align: top;
+  line-height: 1.35;
+  box-sizing: border-box;
+  min-width: 80px;
+  position: relative;
+}
+
+/* @spec EDITOR-GPDOC-LAYOUT-004, EDITOR-GPDOC-LAYOUT-005 */
+.gpdoc-editor-root.gpdoc-allow-table-overflow .tiptap table {
+  min-width: max-content;
+}
+
+.gpdoc-editor-root.gpdoc-constrain-tables .tiptap table {
+  min-width: 0;
+}
+
+.gpdoc-editor-root.gpdoc-constrain-tables .tiptap th,
+.gpdoc-editor-root.gpdoc-constrain-tables .tiptap td {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.gpdoc-editor-root .tiptap th {
+  border-bottom: 1px solid var(--gpdoc-border);
+  font-weight: 700;
+  color: var(--gpdoc-table-header-text);
+  background: var(--gpdoc-table-header-background);
+}
+
+.gpdoc-editor-root .tiptap th p,
+.gpdoc-editor-root .tiptap td p,
+.gpdoc-editor-root .tiptap th > *,
+.gpdoc-editor-root .tiptap td > * {
+  margin: 0;
+}
+
+.gpdoc-editor-root .tiptap th,
+.gpdoc-editor-root .tiptap th p,
+.gpdoc-editor-root .tiptap th * {
+  font-weight: 700;
+}
+
+.gpdoc-editor-root .tiptap tbody tr,
+.gpdoc-editor-root .tiptap thead tr,
+.gpdoc-editor-root .tiptap tfoot tr {
+  background: transparent;
+}
+
+.gpdoc-editor-root .tiptap tbody tr:nth-child(odd) {
+  background: var(--gpdoc-table-row-odd-background);
+}
+
+.gpdoc-editor-root .tiptap tbody tr:nth-child(even) {
+  background: var(--gpdoc-table-row-even-background);
+}
+
+.gpdoc-editor-root .tiptap table[data-gpdoc-table-align="left"] th,
+.gpdoc-editor-root .tiptap table[data-gpdoc-table-align="left"] td {
+  text-align: left;
+}
+
+.gpdoc-editor-root .tiptap table[data-gpdoc-table-align="center"] th,
+.gpdoc-editor-root .tiptap table[data-gpdoc-table-align="center"] td {
+  text-align: center;
+}
+
+.gpdoc-editor-root .tiptap table[data-gpdoc-table-align="right"] th,
+.gpdoc-editor-root .tiptap table[data-gpdoc-table-align="right"] td {
+  text-align: right;
+}
+
+.gpdoc-editor-root .tiptap table[data-gpdoc-bold-headings="false"] thead th {
+  font-weight: 400;
+}
+
+.gpdoc-editor-root .tiptap table[data-gpdoc-cell-borders="true"] th,
+.gpdoc-editor-root .tiptap table[data-gpdoc-cell-borders="true"] td {
+  border: 1px solid var(--gpdoc-border);
+}
+
+.gpdoc-editor-root .tiptap table[data-gpdoc-table-bordered="true"] {
+  border: 1px solid var(--gpdoc-border);
+}
+
+.gpdoc-editor-root .tiptap table[data-gpdoc-table-striping="true"] tbody tr:nth-child(odd) {
+  background: color-mix(in srgb, var(--gpdoc-border) 24%, transparent);
+}
+
+.gpdoc-editor-root .tiptap .column-resize-handle {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  bottom: 0;
+  width: 6px;
+  z-index: 20;
+  background: color-mix(in srgb, var(--gpdoc-accent) 72%, transparent);
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.gpdoc-editor-root .tiptap.resize-cursor,
+.gpdoc-editor-root .tiptap.resize-cursor * {
+  cursor: col-resize !important;
+}
+
+.gpdoc-editor-root .tiptap .selectedCell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: color-mix(in srgb, var(--gpdoc-accent) 18%, transparent);
+  pointer-events: none;
+}
+
+.gpdoc-table-action-group {
+  position: absolute;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  max-width: calc(100vw - 2rem);
+}
+
+.gpdoc-table-action-btn {
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 0.625rem;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--gpdoc-text);
+  padding: 0.45rem 0.7rem;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: none;
+  pointer-events: auto;
+}
+
+.gpdoc-table-action-toggle-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+}
+
+.gpdoc-table-action-toggle-icon {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  pointer-events: none;
+}
+
+.gpdoc-table-action-btn-danger {
+  color: #b91c1c;
+  border-color: rgba(185, 28, 28, 0.28);
+}
+
+.gpdoc-dark .gpdoc-table-action-btn,
+body.vscode-dark .gpdoc-table-action-btn,
+body.vscode-high-contrast .gpdoc-table-action-btn {
+  background: rgba(30, 41, 59, 0.94);
+  border-color: rgba(148, 163, 184, 0.22);
+}
+
+.gpdoc-dark .gpdoc-table-action-btn-danger,
+body.vscode-dark .gpdoc-table-action-btn-danger,
+body.vscode-high-contrast .gpdoc-table-action-btn-danger {
+  border-color: rgba(248, 113, 113, 0.34);
+}
+
+.gpdoc-table-action-btn:hover {
+  background: var(--gpdoc-surface);
+}
+
+/* Images */
+.gpdoc-editor-root .tiptap img {
+  max-width: 100%;
+  border-radius: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+/* Selection */
+.gpdoc-editor-root .tiptap ::selection {
+  background: rgba(59, 130, 246, 0.25);
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-search-match {
+  background: rgba(245, 158, 11, 0.34);
+  color: inherit;
+  border-radius: 2px;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-search-match-current {
+  background: rgba(251, 113, 133, 0.48);
+  outline: 1px solid rgba(251, 113, 133, 0.7);
+}
+
+/* @spec EDITOR-GPDOC-CHROME-001 */
+/* Placeholder */
+.gpdoc-editor-root .tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: block;
+  color: var(--gpdoc-gutter-text);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.gpdoc-editor-root .tiptap p.is-editor-empty:first-child {
+  position: relative;
+}
+
+/* ========== Bubble Toolbar ========== */
+.gpdoc-bubble-toolbar {
+  background: var(--gpdoc-toolbar-bg);
+  border-radius: 0.5rem;
+  padding: 0.25rem;
+  box-shadow: none;
+  border: 1px solid color-mix(in srgb, var(--gpdoc-border) 82%, transparent);
+  z-index: 50;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.gpdoc-bubble-toolbar-content {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.gpdoc-bubble-toolbar .gpdoc-tb-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  background: transparent;
+  color: var(--gpdoc-toolbar-text);
+  border-radius: 0.375rem;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: background 0.15s;
+  padding: 0;
+  font-family: var(--gpdoc-editor-font-body);
+  pointer-events: auto;
+}
+
+.gpdoc-bubble-toolbar .gpdoc-tb-btn.gpdoc-tb-btn-wide {
+  width: auto;
+  min-width: 3.25rem;
+  padding: 0 0.55rem;
+}
+
+.gpdoc-bubble-toolbar .gpdoc-tb-btn:hover {
+  background: var(--gpdoc-toolbar-hover);
+}
+
+.gpdoc-bubble-toolbar .gpdoc-tb-btn.active {
+  background: var(--gpdoc-toolbar-active);
+  color: #fff;
+}
+
+.gpdoc-bubble-toolbar .gpdoc-tb-btn-comment:focus-visible {
+  outline: 2px solid var(--gpdoc-accent);
+  outline-offset: 2px;
+}
+
+.gpdoc-bubble-toolbar .gpdoc-tb-btn-comment svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+@media (pointer: coarse) {
+  .gpdoc-bubble-toolbar .gpdoc-tb-btn-comment {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+.gpdoc-bubble-toolbar .gpdoc-tb-sep {
+  width: 1px;
+  height: 1.25rem;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 0 0.125rem;
+}
+
+/* ========== Floating Menu ========== */
+.gpdoc-floating-menu-anchor {
+  display: block;
+  width: 100%;
+  margin-top: 0.85rem;
+  padding-bottom: 0.35rem;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.gpdoc-floating-menu {
+  display: block;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: visible;
+  pointer-events: auto;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.gpdoc-floating-menu * {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.gpdoc-floating-menu-content {
+  display: flex;
+  align-items: stretch;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 0.55rem;
+  border: 1px solid var(--gpdoc-menu-border, var(--gpdoc-border));
+  border-radius: 0.9rem;
+  background: var(--gpdoc-menu-bg, var(--gpdoc-toolbar-bg));
+  color: var(--gpdoc-menu-text, var(--gpdoc-toolbar-text));
+  box-shadow: none;
+  overflow: visible;
+  backdrop-filter: none;
+  pointer-events: auto;
+}
+
+[data-tippy-root] {
+  z-index: 240 !important;
+  pointer-events: none;
+}
+
+[data-tippy-root] .tippy-box,
+[data-tippy-root] .tippy-content {
+  pointer-events: none;
+}
+
+.gpdoc-floating-menu .gpdoc-fm-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  border: none;
+  background: transparent;
+  color: inherit;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  padding: 0.375rem 0.625rem;
+  font-size: 0.8rem;
+  transition: background 0.15s;
+  font-family: var(--gpdoc-editor-font-body);
+  white-space: nowrap;
+  min-height: 2.1rem;
+  flex: 0 1 auto;
+  max-width: 100%;
+  pointer-events: auto;
+}
+
+.gpdoc-floating-menu .gpdoc-fm-btn:hover {
+  background: var(--gpdoc-menu-hover, var(--gpdoc-toolbar-hover));
+}
+
+.gpdoc-floating-menu .gpdoc-fm-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.1rem;
+  font-size: 0.95rem;
+  line-height: 1;
+  opacity: 0.82;
+  flex-shrink: 0;
+}
+
+.gpdoc-floating-menu .gpdoc-fm-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.1rem;
+}
+
+.gpdoc-floating-menu .gpdoc-fm-glyph-heading {
+  font-weight: 700;
+}
+
+.gpdoc-floating-menu .gpdoc-fm-glyph-numbered,
+.gpdoc-floating-menu .gpdoc-fm-glyph-code {
+  font-size: 0.82rem;
+  font-family: var(--gpdoc-editor-font-code);
+}
+
+.gpdoc-live-selection {
+  border-radius: 0.15rem;
+}
+
+.gpdoc-live-cursor {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1.15em;
+  border-left: 2px solid var(--gpdoc-live-color, #2563eb);
+  vertical-align: text-bottom;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.gpdoc-live-cursor-label {
+  position: absolute;
+  left: -1px;
+  bottom: 100%;
+  display: inline-flex;
+  align-items: center;
+  max-width: 12rem;
+  min-height: 1.2rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.25rem;
+  background: var(--gpdoc-live-color, #2563eb);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transform: translateY(-0.1rem);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
+}
+
+.gpdoc-suggestion {
+  border-radius: 0.125rem;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.gpdoc-suggestion-old {
+  background: color-mix(in srgb, #dc2626 14%, transparent);
+  color: inherit;
+  text-decoration: line-through;
+  text-decoration-color: #dc2626;
+}
+
+.gpdoc-suggestion-new {
+  background: color-mix(in srgb, #15803d 16%, transparent);
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: #15803d;
+  text-underline-offset: 0.18em;
+}
+
+.gpdoc-suggestion-widget {
+  display: inline;
+  margin-inline: 0.2rem;
+  padding: 0.08rem 0.18rem;
+  pointer-events: none;
+  white-space: pre-wrap;
+}
+
+.gpdoc-suggestion-widget.gpdoc-suggestion-added,
+.gpdoc-suggestion-widget.gpdoc-suggestion-deleted {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
