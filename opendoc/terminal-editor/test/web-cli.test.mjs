@@ -21,7 +21,7 @@ test('actual loopback rich web editor source/split/preview, confirmed save and r
  await page.getByRole('button',{name:'Source',exact:true}).click();const source=page.getByRole('textbox',{name:'Markdown source'});await source.fill('# Architecture\n\n**Saved text**\n');
  await page.getByRole('button',{name:'Split',exact:true}).click();await page.getByText('Saved text',{exact:true}).waitFor();
  if(capture)await page.screenshot({path:join(capture,'opendoc-web-split.png')});
- await page.getByRole('button',{name:'Save',exact:true}).click();await page.getByRole('status').filter({hasText:'Saved'}).waitFor();assert.equal(await readFile(file,'utf8'),'# Architecture\n\n**Saved text**\n');
+ const savedResponse=page.waitForResponse(r=>r.url()===url+'save'&&r.request().method()==='POST');await page.getByRole('button',{name:'Save',exact:true}).click();assert.equal((await savedResponse).status(),200);await page.getByRole('status').filter({hasText:/^Saved$/}).waitFor();assert.equal(await readFile(file,'utf8'),'# Architecture\n\n**Saved text**\n');
  await writeFile(file,'# Concurrent update\n');await source.fill('# Stale browser edit\n');await page.getByRole('button',{name:'Save',exact:true}).click();await page.getByRole('status').filter({hasText:'Revision conflict'}).waitFor();assert.equal(await readFile(file,'utf8'),'# Concurrent update\n');
  const cross=await fetch(url+'save',{method:'POST',headers:{'Content-Type':'application/json','Origin':'https://untrusted.example'},body:JSON.stringify({text:'bad',revision:'bad'})});assert.equal(cross.status,403);
  const notThere=await fetch(new URL('/document',url));assert.equal(notThere.status,404);assert.equal(external.length,0);assert.ok(!output.includes('synthetic-secret'));
