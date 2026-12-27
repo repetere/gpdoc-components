@@ -1,6 +1,16 @@
 #!/usr/bin/env node
 // Original OpenDoc terminal client, MIT.
 import { createInterface } from 'node:readline/promises';
+import { readFile,writeFile } from 'node:fs/promises';
+import { basename } from 'node:path';
+import {managedAdapter,createManaged} from './managed.mjs';
+import {loadConfig,brandAdapter} from './config.mjs';
+import { createOpenDocHost } from './host.mjs';
+import { createLocalHost,createLocalFile,replaceLocalFile } from './local-host.mjs';
+import { runWebEditor } from './web-host.mjs';
+import { runTerminalEditor } from '../dist/engine/runtime.js';
+import { readInput,convertText,inspectText,detect } from './convert.mjs';
+const version=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).version;
 import { stdin, stdout, stderr } from 'node:process';
 import { OpenDocClient, ClientError, validId, writeRoles, checkBody, endpoint } from './client.mjs';
 import { draftDirectory, readDraft, runEditor, removeDraft, saveLatest } from './drafts.mjs';
@@ -11,43 +21,42 @@ function safe(value) {
 }
 const out=(value='')=>stdout.write(safe(value)+'\n');
 const err=value=>stderr.write(safe(value)+'\n');
-const help=() => out(`OpenDoc Terminal Editor 0.1.0 — revision-checked Markdown
+const help=() => out(`OpenDoc CLI ${version} — native Markdown editor
 Usage:
-  opendoc-terminal --url https://your-opendoc.example [command]
-Commands:
-  menu               Interactive document navigator (default)
-  list               List documents in the active tenant
-  view ID            Read Markdown in the terminal (safe source preview)
-  edit ID            Edit existing Markdown using your terminal editor
-  new ID             Compose a new document and create it only on confirmation
-Options:
-  --url ORIGIN       OpenDoc deployment, or set OPENDOC_URL explicitly
-  --allow-loopback-http  Allow HTTP only at 127.0.0.1 or [::1] for local demo
-  --title TITLE      Title override for edit or new (max 200 code units)
-  --editor PATH      Editor executable; defaults to VISUAL, EDITOR or nano
-  --editor-arg ARG   Pass a separate editor argument; may repeat
-  --yes              Explicitly save after successful editor exit (script use)
-  --help             Show help
-Authentication: hidden token prompt; set OPENDOC_TOKEN for scripted runs.
-Drafts: private local directory, retained if cancelled or save fails.
-No marketplace publication; no live Yjs, enterprise OIDC or rich-text mode.`);
+  opendoc open FILE [--mode edit|split|preview] [--keymap nano|vim]
+  opendoc edit FILE [--editor web|terminal|local|EXECUTABLE]
+  opendoc new FILE [--title TITLE] [--filetype document|slides]
+  opendoc inspect|validate FILE [--json]
+  opendoc convert FILE --to gpdoc|markdown|html|text|json|docx|pdf [--output PATH | --in-place]
+  opendoc version [--json]
+  opendoc --url ORIGIN list|whoami|login [--json]
+  opendoc --url ORIGIN open|edit|view|new ID [--title TITLE]
+  opendoc --url ORIGIN menu
+Options: --local (force file), --remote (force service), --allow-loopback-http (literal IP only),
+  --editor-arg ARG (external editor only), --yes (explicit noninteractive external remote save).
+Ctrl+T cycles Edit / Split / Preview; Ctrl+S Save; Ctrl+Q Quit; F2 Nano/Vim.
+Use --config FILE or OPENDOC_CONFIG for external display name, palette and deployment origin.
+OPENDOC_URL is an explicit deployment origin; OPENDOC_TOKEN is a protected process credential.
+Local commands make no network requests. Remote REST uses exact conditional revisions.
+Legacy opendoc-terminal command remains available; no GPDoc account or hosted service.`);
 function args(tokens) {
-  const opts={editorArgs:[]}, positional=[];
+  const opts={editorArgs:[],mode:'edit',keymap:'nano',filetype:'document'}, positional=[];
   while(tokens.length) {
     const token=tokens.shift();
     if(token==='--help'||token==='-h')opts.help=true;
+    else if(token==='--version')opts.version=true;
     else if(token==='--allow-loopback-http')opts.allowLoopback=true;
-    else if(token==='--yes')opts.yes=true;
-    else if(['--url','--title','--editor','--editor-arg'].includes(token)){
+    else if(['--yes','--json','--local','--remote','--in-place','--no-browser'].includes(token))opts[token.slice(2)]=true;
+    else if(['--url','--config','--title','--editor','--editor-arg','--mode','--keymap','--to','--output','--filetype'].includes(token)){
       const value=tokens.shift();if(value===undefined)throw new ClientError('Missing value for '+token+'.');
       if(token==='--editor-arg')opts.editorArgs.push(value);else opts[token.slice(2)]=value;
     } else if(token.startsWith('-'))throw new ClientError('Unknown option. See --help.');
     else positional.push(token);
   }
-  opts.command=positional[0]||'menu';opts.id=positional[1];
-  if(positional.length>2 || !['menu','list','view','edit','new'].includes(opts.command))throw new ClientError('Unknown command. See --help.');
-  if(['view','edit','new'].includes(opts.command))validId(opts.id);
-  else if(opts.id)throw new ClientError('This command does not accept a document ID.');
+  opts.command=opts.version?'version':positional[0]||'menu';opts.id=positional[1];
+  if(positional.length>2||!['menu','list','view','open','edit','new','inspect','validate','convert','version','login','whoami','logout'].includes(opts.command)||!['edit','split','preview'].includes(opts.mode)||!['nano','vim'].includes(opts.keymap)||!['document','slides'].includes(opts.filetype)||opts.local&&opts.remote)throw new ClientError('Invalid command or option. See --help.');
+  const requires=['view','open','edit','new','inspect','validate','convert'].includes(opts.command);if(requires&&!opts.id)throw new ClientError('File path or remote document ID required.');if(!requires&&opts.id)throw new ClientError('This command does not accept a path or ID.');
+  if(opts.output&&opts['in-place'])throw new ClientError('Choose --output or --in-place, not both.');
   return opts;
 }
 async function ask(question) {
@@ -76,19 +85,21 @@ async function hiddenToken() {
     stdin.setRawMode(true);stdin.setEncoding('utf8');stdin.resume();stdin.on('data',onData);
   });
 }
-async function list(client) {
+async function list(client,opts={}) {
   const docs=await client.list();
+  if(opts.json){stdout.write(JSON.stringify(docs)+'\n');return;}
   if(!docs.length){out('No documents. Use new ID to create one.');return;}
   out('ID                                  REV     TITLE');
   for(const doc of docs)out(doc.id.padEnd(35)+' '+String(doc.revision).padEnd(7)+' '+doc.title);
 }
-async function view(client,id){
+async function view(client,id,opts={}){
   const {doc}=await client.open(id);
+  if(opts.json){stdout.write(JSON.stringify(doc)+'\n');return;}
   out(doc.title+'  •  '+doc.id+'  •  revision '+doc.revision);
   out('─'.repeat(65));
   out(doc.content);
 }
-async function edit(client,opts,id,creating) {
+async function editExternal(client,opts,id,creating) {
   if(!writeRoles.has(client.identity.role))throw new ClientError('This role is read-only. Use view instead.',403);
   const baseline=creating?null:await client.open(id);
   const initial=baseline?.doc.content??'';
@@ -97,7 +108,7 @@ async function edit(client,opts,id,creating) {
   const draft=await draftDirectory(process.env.OPENDOC_STATE_DIR,{deployment:opts.origin,id,title,creating,etag:baseline?.etag??null,principal:client.identity.principalId,tenant:client.identity.tenantId},initial);
   try {
     // The path is private and predictable only to this process; no credential is written there.
-    runEditor(draft.path,opts.editor,opts.editorArgs);
+    runEditor(draft.path,opts.editor==='local'?undefined:opts.editor,opts.editorArgs);
     const content=await readDraft(draft.path);
     if(!creating&&content===initial&&title===baseline.doc.title){await removeDraft(draft.dir);out('No changes; nothing uploaded.');return;}
     const confirm=opts.yes||/^y(?:es)?$/i.test((await ask((creating?'Create':'Save')+' document '+id+'? [y/N] ')).trim());
@@ -114,6 +125,45 @@ async function edit(client,opts,id,creating) {
     err('Your local draft is kept: '+draft.path);
     process.exitCode=1;
   }
+}
+async function nativeSession(adapter,opts,name){
+  adapter=brandAdapter(managedAdapter(adapter,{required:opts.managed===true}),opts.configData);
+  if(!stdin.isTTY||!stdout.isTTY||process.env.TERM==='dumb'||opts.json)throw new ClientError('An interactive terminal is required for native editing.');
+  if(process.platform==='win32'){const [maj,min]=process.versions.node.split('.').map(Number);if((maj===22&&min<17)||(maj===24&&min<2)||maj===23)throw new ClientError('Windows terminal editing requires Node 22.17+ or 24.2+.');}
+  delete process.env.OPENDOC_TOKEN;delete process.env.TOKEN;
+  const snap=adapter.snapshot(),depth=stdout.getColorDepth?.()??4;
+  const result=await runTerminalEditor({snapshot:snap,host:adapter.host,mode:snap.editable?opts.mode:'preview',keymap:opts.keymap,input:stdin,output:stdout,basename:name,displayName:opts.configData?.displayName,capabilities:{color:!Object.hasOwn(process.env,'NO_COLOR')&&depth>=4,unicode:true,colorDepth:depth>=24?24:depth>=8?8:4},runtime:{onReady:session=>adapter.attach(session)}});
+  for(const path of await adapter.finish())out('Recovery draft: '+path);
+  if(!result.ok)throw new ClientError(result.error.message);if(result.value.exitCode)process.exitCode=result.value.exitCode;
+}
+async function edit(client,opts,id,creating){
+  if(opts.editor&&!['terminal','web'].includes(opts.editor))return editExternal(client,opts,id,creating);
+  if(creating&&!writeRoles.has(client.identity.role))throw new ClientError('This role is read-only.',403);
+  const baseline=creating?null:await client.open(id);const title=opts.title??baseline?.doc.title??id;checkBody(title,baseline?.doc.content??'');
+  const adapter=createOpenDocHost({client,origin:opts.origin,id,baseline,creating,title:opts.title??(creating?title:undefined),stateDir:process.env.OPENDOC_STATE_DIR});
+  if(opts.editor==='web')return runWebEditor(managedAdapter(adapter),id,{noBrowser:opts['no-browser'],config:opts.configData});
+  return nativeSession(adapter,opts,id);
+}
+const emit=(opts,data,message)=>opts.json?stdout.write(JSON.stringify(data)+'\n'):out(message);
+async function localCommand(opts){
+  const path=opts.id;delete process.env.OPENDOC_TOKEN;delete process.env.TOKEN;
+  if(opts.command==='new'){const title=(opts.title||'').replace(/[\r\n]/g,' ');let text=title?'# '+title+'\n':'';if(path.toLowerCase().endsWith('.gpdoc.md')||opts.filetype==='slides')text=createManaged(text,title||basename(path),opts.filetype);const created=await createLocalFile(path,text);emit(opts,{path:created},'Created '+created);return;}
+  if(['open','edit','view'].includes(opts.command)){
+    if(!['markdown','gpdoc','text'].includes(detect(path)))throw new ClientError('Native editing supports local Markdown or plain text. Convert other formats first.');
+    if(opts.command==='view'&&(!stdin.isTTY||opts.json)){const x=await readInput(path);return emit(opts,{markdown:x.text},x.text);}
+    if(opts.editor==='web')return runWebEditor(managedAdapter(await createLocalHost(path,{readOnly:opts.command==='view'}),{required:path.toLowerCase().endsWith('.gpdoc.md')}),basename(path),{noBrowser:opts['no-browser'],config:opts.configData});
+    if(opts.editor&&opts.editor!=='terminal'){runEditor(path,opts.editor==='local'?undefined:opts.editor,opts.editorArgs);return;}
+    return nativeSession(await createLocalHost(path,{readOnly:opts.command==='view'}),{...opts,managed:path.toLowerCase().endsWith('.gpdoc.md')},basename(path));
+  }
+  const input=await readInput(path);
+  if(['inspect','validate'].includes(opts.command)){const facts=inspectText(input);emit(opts,facts,opts.command==='validate'?'Valid '+facts.format+' document.':JSON.stringify(facts,null,2));return;}
+  if(opts.command==='convert'){
+    if(!opts.to)throw new ClientError('Specify --to FORMAT.');const bytes=opts.to==='gpdoc'?Buffer.from(input.managedSource||createManaged(input.text,basename(path))):await convertText(input.text,opts.to);
+    if(opts['in-place']){if(!['gpdoc','markdown','text','html','json'].includes(opts.to)||!['gpdoc','markdown','text','html','json'].includes(input.format))throw new ClientError('In-place conversion accepts text formats only.');const saved=await replaceLocalFile(path,bytes.toString('utf8'),input.bytes);emit(opts,{path:saved,bytes:bytes.length},'Saved '+saved);}
+    else if(opts.output){await writeFile(opts.output,bytes,{flag:'wx',mode:0o600});emit(opts,{path:opts.output,bytes:bytes.length},'Created '+opts.output);}
+    else{if(opts.json)throw new ClientError('--json requires an output path for conversion.');stdout.write(bytes);}return;
+  }
+  throw new ClientError('This command needs an explicit OpenDoc deployment origin.');
 }
 async function menu(client,opts) {
   if(!stdin.isTTY||!stdout.isTTY)throw new ClientError('Interactive menu requires a terminal. Use list, view, edit, or new.');
@@ -141,19 +191,19 @@ async function menu(client,opts) {
   }
 }
 async function main(){
-  const opts=args(process.argv.slice(2));
-  if(opts.help){help();return;}
-  const configured=opts.url||process.env.OPENDOC_URL||(opts.allowLoopback?'http://127.0.0.1:8787':null);
-  if(!configured)throw new ClientError('Supply --url with the intended OpenDoc origin.');
-  opts.origin=endpoint(configured,opts.allowLoopback);
-  const client=new OpenDocClient(opts.origin,{allowLoopback:opts.allowLoopback});
-  await client.discover();
-  if(!process.env.OPENDOC_TOKEN)out('Connecting to '+opts.origin);
-  const who=await client.connect(await hiddenToken());
-  out('Connected to '+opts.origin+' as '+who.principalId+' ('+who.tenantId+' / '+who.role+').');
-  if(opts.command==='list')await list(client);
-  else if(opts.command==='view')await view(client,opts.id);
-  else if(opts.command==='edit'||opts.command==='new')await edit(client,opts,opts.id,opts.command==='new');
-  else await menu(client,opts);
+  const opts=args(process.argv.slice(2));if(opts.command==='edit'&&!opts.editor&&!opts.editorArgs.length)opts.editor='web';if(opts.help){help();return;}if(opts.command==='version'){emit(opts,{version},version);return;}
+  opts.configData=await loadConfig(opts.config||process.env.OPENDOC_CONFIG);
+  const configured=opts.url||process.env.OPENDOC_URL||opts.configData.serviceOrigin||(opts.allowLoopback?'http://127.0.0.1:8787':null);
+  const local=opts.local||['inspect','validate','convert'].includes(opts.command)||(!opts.remote&&['open','edit','view','new'].includes(opts.command)&&(!configured||/[./\\]/.test(opts.id)));
+  if(local)return localCommand(opts);
+  if(opts.command==='logout'){delete process.env.OPENDOC_TOKEN;out('No persistent token is stored by this client. Clear any external secret injection.');return;}
+  if(!configured)throw new ClientError('Supply --url with the intended OpenDoc origin, or open a local file.');
+  opts.origin=endpoint(configured,opts.allowLoopback);const client=new OpenDocClient(opts.origin,{allowLoopback:opts.allowLoopback});await client.discover();
+  const who=await client.connect(await hiddenToken());if(!opts.json&&!['view','list','whoami','login'].includes(opts.command))out('Connected to '+opts.origin+' as '+who.principalId+' ('+who.tenantId+' / '+who.role+').');
+  if(['login','whoami'].includes(opts.command)){emit(opts,who,'Connected as '+who.principalId+' ('+who.tenantId+' / '+who.role+'). Token is process-local.');return;}
+  if(opts.command==='list')return list(client,opts);
+  if(opts.command==='view')return view(client,validId(opts.id),opts);
+  if(['open','edit','new'].includes(opts.command))return edit(client,opts,validId(opts.id),opts.command==='new');
+  return menu(client,opts);
 }
-main().catch(error=>{err(error instanceof ClientError?error.message:'OpenDoc terminal client failed.');process.exitCode=1;});
+main().catch(error=>{err(error instanceof ClientError?error.message:error?.code==='EEXIST'?'Output already exists; no overwrite attempted.':'OpenDoc CLI operation failed.');process.exitCode=1;});

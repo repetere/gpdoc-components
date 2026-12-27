@@ -45,7 +45,7 @@
         <div class="blueprint-heading"><span>THE BUILDING BLOCKS</span><span aria-hidden="true">01 / 03</span></div>
         <div class="blueprint-layer blueprint-client">
           <div class="layer-index">01</div>
-          <div><h2>Your document experience</h2><p>Browser text · VS Code Markdown · terminal source</p></div>
+          <div><h2>Your document experience</h2><p>Browser text · VS Code Markdown · native terminal</p></div>
           <span class="tag available">REFERENCE CLIENTS</span>
         </div>
         <div class="connector" aria-hidden="true"><span></span>Clear interfaces<span></span></div>
@@ -92,11 +92,12 @@ code --install-extension opendoc/vscode-extension/dist/opendoc-0.1.0.vsix</code>
         <article class="client-card">
           <div class="client-heading"><span class="client-icon" aria-hidden="true">›_</span><span class="tag available">TERMINAL · SOURCE BUILD</span></div>
           <h3>Terminal reference client</h3>
-          <p>Navigate and view Markdown in the terminal, edit through an installed editor, and explicitly submit revision-checked saves. Conflicts retain a local draft.</p>
-          <p class="client-limit">Node.js 22+; uses Nano or another installed editor, not the full GPEditor terminal UI. Protect retained local drafts.</p>
-          <div class="client-code"><pre tabindex="0" aria-label="Terminal local package and install"><code>cd opendoc/terminal-editor
-npm pack --ignore-scripts
-npm install -g ./gpdoc-opendoc-terminal-0.1.0.tgz</code></pre></div>
+          <p>OpenDoc CLI uses the actual native Markdown engine: Edit, Split, Preview, Nano/Vim, local conversions, a rich loopback browser editor and revision-checked REST saves.</p>
+          <p class="client-limit">Node.js 22+; no GPDoc hosted account or live-room integration. Protect retained local drafts.</p>
+          <div class="client-code"><pre tabindex="0" aria-label="Terminal local package and install"><code>npm ci --prefix gpeditor --ignore-scripts
+npm ci --prefix opendoc/terminal-editor --ignore-scripts
+npm run package --prefix opendoc/terminal-editor
+npm install -g ./opendoc/terminal-editor/gpdoc-opendoc-terminal-0.3.0.tgz</code></pre></div>
           <a class="client-link" href="https://github.com/repetere/gpdoc-components/tree/main/opendoc/terminal-editor">Terminal source &amp; setup <span aria-hidden="true">→</span></a>
         </article>
         <article class="client-card">

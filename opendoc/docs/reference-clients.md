@@ -7,7 +7,7 @@ This repository publishes the portable OpenDoc reference foundation and independ
 | OpenDoc REST reference | Tenant-authorized Markdown documents, conditional revision writes, deployment-profile contract | Authentication and storage adapters are operator-selected. Demo is volatile, loopback-only and synthetic. |
 | OpenDoc browser web application | Markdown source editor, revision and separate Yjs live-document interfaces | Browser-session authentication; no rich-text editor engine or browser extension bundled. |
 | OpenDoc VS Code reference extension | Native Markdown tabs, listing/create/open/save, conflict comparison, explicit reviewed baseline selection | Native VS Code editing and built-in Markdown preview only; no bundled WYSIWYG/Editor-Split engine, desktop OIDC or live collaboration. |
-| OpenDoc terminal reference client | CLI/menu, escaped source viewing, local editor invocation, conditional saves and private recovery drafts | Native terminal editor controls, not a rich-rendered terminal editor. No separate WYSIWYG/Preview/Split UI or live collaboration. |
+| OpenDoc terminal reference client | Native terminal Edit/Split/Preview, Nano/Vim keymaps, transient rich browser editor, offline file conversions, conditional REST saves and private drafts | No managed review persistence, live collaboration or GPDoc-hosted account operations. |
 | GPEditor React WYSIWYG component | Actual shared Markdown rich editor, local source and preview demo | Separately installable library; host supplies storage, auth, branding, optional preview renderers and integration UI. [Build and install](../../gpeditor/README.md). |
 | Extension-origin REST interoperability | Exact, opt-in Chromium/Safari extension-origin allowlist | Server compatibility only; no browser extension, signing, identity enrollment or browser permission automation. |
 
@@ -36,13 +36,14 @@ The original Node-standard-library packager creates a deterministic unsigned loc
 ### Terminal
 
 ```sh
-cd opendoc/terminal-editor
-npm pack --ignore-scripts
-npm install -g ./gpdoc-opendoc-terminal-0.1.0.tgz
+npm ci --prefix gpeditor --ignore-scripts
+npm ci --prefix opendoc/terminal-editor --ignore-scripts
+npm run package --prefix opendoc/terminal-editor
+npm install -g ./opendoc/terminal-editor/gpdoc-opendoc-terminal-0.3.0.tgz
 opendoc-terminal --url http://127.0.0.1:8787 --allow-loopback-http
 ```
 
-For corporate or other remote use, explicitly select a trusted HTTPS origin instead of the loopback demo. Node.js 22+ is required; no runtime npm dependency is installed. The native editor is installed separately. See [terminal details](../terminal-editor/README.md). The package and command identify this particular reference variant; replace another variant knowingly rather than expecting side-by-side behavior.
+For corporate or other remote use, explicitly select a trusted HTTPS origin instead of the loopback demo. Node.js 22+ is required; runtime dependencies, native engine and browser assets are bundled with their notices. See [terminal details](../terminal-editor/README.md). The package and command identify this particular reference variant; replace another variant knowingly rather than expecting side-by-side behavior.
 
 ## Integrate your own public client
 
@@ -59,14 +60,19 @@ The REST document authority is distinct from the public Yjs live-document interf
 
 ## Build, license and verify
 
-The repository and new reference client source carry the root MIT license. The VSIX and terminal package have no runtime npm dependencies; their package LICENSE files are included. The public foundation lockfile declares MIT/ISC dependencies; its existing browser bundle contains third-party notices under `web/dist/THIRD-PARTY-NOTICES.txt`. The optional VS Code test harness has open-source dependencies including dual-licensed JSZip (MIT option); its separately downloaded VS Code application binary is not a bundled or redistributable part of these clients. The terminal editor chosen by an operator is also separate. A dependency license inventory is not legal or organizational approval, and deployment policy remains the operator's responsibility.
+The repository and new reference client source carry the root MIT license. The VSIX has no runtime npm dependencies; the native CLI bundles its MIT and compatible third-party runtime dependencies with notices. Both include their LICENSE files. The public foundation lockfile declares MIT/ISC dependencies; its existing browser bundle contains third-party notices under `web/dist/THIRD-PARTY-NOTICES.txt`. The optional VS Code test harness has open-source dependencies including dual-licensed JSZip (MIT option); its separately downloaded VS Code application binary is not a bundled or redistributable part of these clients. The terminal editor chosen by an operator is also separate. A dependency license inventory is not legal or organizational approval, and deployment policy remains the operator's responsibility.
 
 From the repository root:
 
 ```sh
 npm ci --prefix opendoc --ignore-scripts
 npm test --prefix opendoc
+npm ci --prefix gpeditor --ignore-scripts
+npm ci --prefix opendoc/terminal-editor --ignore-scripts
+npm run build --prefix opendoc/terminal-editor
+npm run build:web --prefix opendoc/terminal-editor
 npm test --prefix opendoc/terminal-editor
+npm run test:pty --prefix opendoc/terminal-editor
 npm test --prefix opendoc/vscode-extension
 npm run package:vsix --prefix opendoc/vscode-extension
 npm pack ./opendoc/terminal-editor --ignore-scripts

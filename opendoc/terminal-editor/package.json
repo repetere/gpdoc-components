@@ -1,14 +1,78 @@
 {
   "name": "@gpdoc/opendoc-terminal",
-  "version": "0.1.0",
-  "description": "OpenDoc revision-checked Markdown editing from the terminal",
+  "version": "0.3.0",
+  "description": "OpenDoc CLI with the MIT-licensed native Markdown terminal editor and revision-safe service adapter",
   "type": "module",
   "license": "MIT",
-  "bin": { "opendoc-terminal": "src/cli.mjs" },
-  "engines": { "node": ">=22" },
-  "files": ["src", "README.md", "LICENSE"],
+  "bin": {
+    "opendoc-terminal": "src/cli.mjs",
+    "opendoc": "src/cli.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "src",
+    "engine/src",
+    "engine/tsconfig.json",
+    "dist/engine",
+    "README.md",
+    "LICENSE",
+    "SOURCE_PROVENANCE.json",
+    "THIRD_PARTY_NOTICES.md",
+    "build.mjs",
+    "licenses",
+    "dist/web"
+  ],
   "scripts": {
-    "test": "node --test test/*.test.mjs",
-    "package": "npm pack --ignore-scripts"
-  }
+    "test": "node --test test/cli.test.mjs test/client.test.mjs test/local-cli.test.mjs test/web-host.test.mjs",
+    "package": "npm run build && npm run build:web && npm pack --ignore-scripts",
+    "build": "node build.mjs",
+    "prepack": "npm run build && npm run build:web",
+    "typecheck": "tsc -p engine/tsconfig.json --noEmit",
+    "build:web": "node ../../gpeditor/cli-web/build.mjs",
+    "test:web": "node --test test/web-cli.test.mjs",
+    "test:pty": "python3 test/native-pty.py"
+  },
+  "dependencies": {
+    "decode-named-character-reference": "1.2.0",
+    "fast-xml-parser": "5.12.2",
+    "fflate": "0.8.4",
+    "markdown-it": "15.2.2",
+    "mdast-util-from-markdown": "2.0.2",
+    "mdast-util-frontmatter": "2.0.1",
+    "mdast-util-gfm": "3.1.0",
+    "mdast-util-math": "3.0.0",
+    "micromark-extension-frontmatter": "2.0.0",
+    "micromark-extension-gfm": "3.0.0",
+    "micromark-extension-math": "3.1.0",
+    "micromark-util-decode-numeric-character-reference": "2.0.2",
+    "pngjs": "7.0.0",
+    "string-width": "7.2.0",
+    "turndown": "7.2.5",
+    "yaml": "2.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.27",
+    "@types/pngjs": "6.0.5",
+    "typescript": "5.9.3"
+  },
+  "bundleDependencies": [
+    "decode-named-character-reference",
+    "fast-xml-parser",
+    "fflate",
+    "markdown-it",
+    "mdast-util-from-markdown",
+    "mdast-util-frontmatter",
+    "mdast-util-gfm",
+    "mdast-util-math",
+    "micromark-extension-frontmatter",
+    "micromark-extension-gfm",
+    "micromark-extension-math",
+    "micromark-util-decode-numeric-character-reference",
+    "pngjs",
+    "string-width",
+    "turndown",
+    "yaml"
+  ]
 }
