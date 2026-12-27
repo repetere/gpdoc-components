@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'opendoc/terminal-editor/**'
+      - 'gpeditor/cli-web/**'
+      - 'gpeditor/src/**'
+      - 'gpeditor/package*.json'
       - '.github/workflows/opendoc-terminal.yml'
   workflow_dispatch:
 permissions:
@@ -16,15 +19,25 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --prefix opendoc --ignore-scripts
+      - run: npm ci --prefix opendoc/terminal-editor --ignore-scripts
+      - run: npm ci --prefix gpeditor --ignore-scripts
+      - run: npx --prefix gpeditor playwright install chromium --with-deps --only-shell
+      - run: npm run build --prefix opendoc/terminal-editor
+      - run: npm run build:web --prefix opendoc/terminal-editor
       - run: npm test --prefix opendoc/terminal-editor
+      - run: npm run test:pty --prefix opendoc/terminal-editor
+      - run: npm run test:web --prefix opendoc/terminal-editor
       - name: Package terminal editor and verify installed entrypoint
         shell: bash
         run: |
           mkdir -p "$RUNNER_TEMP/opendoc-terminal-artifacts"
           npm pack "$GITHUB_WORKSPACE/opendoc/terminal-editor" --ignore-scripts --pack-destination "$RUNNER_TEMP/opendoc-terminal-artifacts"
-          npm install --ignore-scripts --prefix "$RUNNER_TEMP/opendoc-terminal-installed" "$RUNNER_TEMP/opendoc-terminal-artifacts/gpdoc-opendoc-terminal-0.1.0.tgz"
+          npm install --offline --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/opendoc-terminal-installed" "$RUNNER_TEMP/opendoc-terminal-artifacts/gpdoc-opendoc-terminal-0.3.0.tgz"
           "$RUNNER_TEMP/opendoc-terminal-installed/node_modules/.bin/opendoc-terminal" --help
-          OPENDOC_TEST_ENTRY="$RUNNER_TEMP/opendoc-terminal-installed/node_modules/@gpdoc/opendoc-terminal/src/cli.mjs" npm test --prefix opendoc/terminal-editor
+          export OPENDOC_TEST_ENTRY="$RUNNER_TEMP/opendoc-terminal-installed/node_modules/@gpdoc/opendoc-terminal/src/cli.mjs"
+          npm test --prefix opendoc/terminal-editor
+          npm run test:pty --prefix opendoc/terminal-editor
+          npm run test:web --prefix opendoc/terminal-editor
       - uses: actions/upload-artifact@v4
         with:
           name: opendoc-terminal-editor

@@ -1,90 +1,94 @@
-# OpenDoc Terminal Editor
+# OpenDoc CLI and native editor
 
-An independently implemented, MIT-licensed Node.js terminal client for the OpenDoc v1 revision-based Markdown API. Run an interactive document navigator, preview source text in your terminal, or open a document in your chosen installed terminal editor (Nano by default). The native terminal editor supplies keyboard navigation and editing; the OpenDoc client supplies authenticated document listing, conditional saves, and preserved conflict drafts. This is not the GPDoc terminal application and does not bundle GPEditor.
+MIT-licensed OpenDoc command-line application, with the **actual shared native GPDoc terminal editor engine** and public GPEditor React editor. The platform-neutral engine ships as TypeScript source, compiled JavaScript and bundled runtime dependencies. See [source provenance](SOURCE_PROVENANCE.json) and [third-party notices](THIRD_PARTY_NOTICES.md). No proprietary account, subscription, hosted service, deployment brand or credential is included.
 
-## Build and install locally
+## Build and install
 
-Node.js 22+ is required. No runtime npm dependencies. From a checkout of this public repository:
+From a repository checkout, Node.js 22+ (Windows native terminals require Node 22.17+ or 24.2+):
 
 ```sh
-cd opendoc/terminal-editor
-npm pack --ignore-scripts
-npm install -g ./gpdoc-opendoc-terminal-0.1.0.tgz
-opendoc-terminal --help
+npm ci --prefix gpeditor --ignore-scripts
+npm ci --prefix opendoc/terminal-editor --ignore-scripts
+npm run package --prefix opendoc/terminal-editor
+npm install -g ./opendoc/terminal-editor/gpdoc-opendoc-terminal-0.3.0.tgz
+opendoc --version
 ```
 
-Alternatively run `node src/cli.mjs --help` directly. No marketplace, npm publish, or cloud deployment is needed. If global npm installs require administrator access, use a user-managed Node installation or install into a chosen user-owned prefix.
+The package can be installed from its tarball offline; its runtime dependencies and prebuilt browser assets are included. The legacy `opendoc-terminal` name remains an alias. No public npm publication is required.
 
-## Connect to OpenDoc
-
-An operator must supply the intended HTTPS deployment origin and a bearer access token obtained separately. This client does not implement an OAuth login flow or signed-profile enrollment; it does not automatically use a browser cookie, discover endpoints from a Markdown document, or contact any default public service.
+## Local CLI
 
 ```sh
-opendoc-terminal --url https://opendoc.example
+opendoc new notes.md --title "Architecture notes"
+opendoc new notes.gpdoc.md --title "Managed notes"
+opendoc open notes.md                        # native terminal
+opendoc open notes.md --mode split --keymap vim
+opendoc edit notes.md                        # local rich browser editor
+opendoc edit notes.md --editor terminal
+opendoc edit notes.md --editor local         # configured VISUAL/EDITOR
+opendoc inspect notes.md --json
+opendoc validate notes.md --json
+opendoc convert notes.md --to html --output notes.html
+opendoc convert notes.md --to docx --output notes.docx
+opendoc convert notes.md --to pdf --output notes.pdf
+opendoc convert notes.md --to gpdoc --output notes.gpdoc.md
 ```
 
-Enter the token at the hidden prompt. It stays in process memory and is not placed in URLs, command lines, config files, drafts, or native editor child environments. For fully automated local testing/scripts only, a protected `OPENDOC_TOKEN` environment variable is supported; avoid entering token literals in shell history, use a restricted secret injection mechanism, and clear the environment afterward. Configure the endpoint with `--url` or `OPENDOC_URL`. API redirects are rejected and HTTPS certificate verification remains enabled.
+`open` defaults to the terminal, `edit` to a transient browser editor. The terminal hybrid Edit reveals the active Markdown block while rendering others, Split shows source and preview, Preview is navigation-only. Ctrl+T cycles views; Ctrl+S saves, Ctrl+Q quits, Ctrl+G Help, F2 Nano/Vim, F3 line numbers, F6 split focus. The same Markdown renderer provides tables, formulas, diagrams, local PNG inspection with explicit consent, selection, syntax highlighting, search, undo and redo. Remote URLs and symlinks are never resolved as images by the terminal host. The browser editor offers Editor, Source, Split and Preview, serves only the chosen document from a random loopback capability URL, and never passes provider credentials to the browser. Close it with Ctrl-C; use `--no-browser` for a headless local test.
 
-### Try the synthetic local reference
+Local writes use exact-byte revision fingerprints, a cooperating-writer lock, a same-directory temporary file, and atomic replacement. New files never overwrite existing files. External editors may not honor the lock; network filesystems and simultaneous uncooperative edits are not supported. A managed Markdown envelope follows the [public document profile](../../spec/document-v1.md): the CLI preserves existing header bytes and edits the body only; files with comments/suggestions or slides are read-only in the native and browser editor until a host implements canonical review persistence. No claim of complete managed review validation or live collaboration is made. Use the public standalone validator for full source-review validation within its documented scope.
 
-In another terminal, from the repository:
+Local conversion accepts Markdown, HTML, text, Markdown-bearing JSON, DOCX and PPTX text. Outputs: Markdown, managed `.gpdoc.md`, HTML, text, portable JSON, DOCX and text-only PDF (Latin-1; unsupported characters return an error). DOCX/PPTX preserve text and headings, not full office layout. No URL fetching, PDF input, RTF or PPTX generation. Structured sheets/slides JSON is not flattened silently. By default output goes to stdout or a new path; `--in-place` must be explicit and is limited to text formats. Conversion to plain Markdown is an explicit loss of managed metadata in the output, not a default modification to the source.
+
+## Remote OpenDoc
+
+An operator supplies the trusted HTTPS origin and a separately obtained bearer **access token**. No GPDoc cloud default, persistent token cache, implicit provider login, or deployment enrollment.
 
 ```sh
-cd opendoc
-npm ci --ignore-scripts
-npm run demo
+opendoc --url https://docs.example.test list --json
+opendoc --url https://docs.example.test whoami --json
+opendoc --url https://docs.example.test open notes --mode split
+opendoc --url https://docs.example.test edit notes
+opendoc --url https://docs.example.test new notes --title "Architecture notes"
 ```
 
-This starts the memory-only reference on IPv4 loopback and displays a temporary development token. The server and token disappear when the demo stops. Do not use sensitive documents in this fixture.
+The hidden credential prompt is available in an interactive terminal; `OPENDOC_TOKEN` may be injected through a protected environment for scripts. `OPENDOC_URL` or `--config` sets the intended service origin. `login`/`whoami` verify the current process identity without saving the token. `logout` does not revoke externally issued credentials. For a local synthetic service, run `npm run demo --prefix opendoc` from the repository root, then connect with `--url http://127.0.0.1:8787 --allow-loopback-http`. Never use valuable documents in that volatile test.
 
-```sh
-opendoc-terminal --url http://127.0.0.1:8787 --allow-loopback-http
+Native/loopback browser saves use exact `If-Match` revisions. A failed or uncertain save retains a private recovery draft; a stale revision is never silently overwritten or replayed. The original external editor workflow remains available via `--editor local` or `--editor EXECUTABLE --editor-arg ARG` (no shell). Viewer/commenter access is read-only. The REST server remains the authority; no separate live Yjs session, browser OIDC enrollment, desktop provider grants, external account sharing or hosted GPDoc operations are emulated.
+
+## Private configuration
+
+Use an external JSON file outside the repository, selected with `--config FILE` or `OPENDOC_CONFIG`. Supported fields are explicitly restricted:
+
+```json
+{
+  "displayName": "Example Workspace",
+  "serviceOrigin": "https://docs.example.test",
+  "palette": {
+    "foreground": "#e5e7eb",
+    "background": "#18212b",
+    "accent": "#8ac4d0"
+  }
+}
 ```
 
-The HTTP exception is explicit and limited to the literal loopback IP addresses 127.0.0.1 or [::1].
+The CLI accepts a display name and palette, with safe contrast fallback. An explicit `--url` overrides the configured origin. Credentials, enterprise branding files, private keys and actual deployment profiles are not stored or included in source packages.
 
-## Editor workflow
+## Compatibility and verification
 
-Select from the keyboard menu or invoke commands directly:
-
-```sh
-opendoc-terminal --url "$OPENDOC_URL" list
-opendoc-terminal --url "$OPENDOC_URL" new notes --title "Architecture notes"
-opendoc-terminal --url "$OPENDOC_URL" view notes
-opendoc-terminal --url "$OPENDOC_URL" edit notes --editor nano
-# An editor with arguments, supplied as separate tokens (no shell expansion):
-opendoc-terminal --url "$OPENDOC_URL" edit notes --editor code --editor-arg --wait
-# Rename while editing:
-opendoc-terminal --url "$OPENDOC_URL" edit notes --title "Updated title"
-```
-
-The menu provides `l` (list), `v ID` (view source), `e ID` (edit), `n ID` (new) and `q` (quit). Choose an executable using `--editor`, `VISUAL`, or `EDITOR`; separate any arguments with repeatable `--editor-arg`. Default is Nano on Unix-like systems and Notepad on Windows. Native terminal editor behavior and installed executable availability are platform-dependent; use an editor that waits for the editing session to finish.
-
-Markdown is passed as UTF-8 source, not converted to HTML. The terminal source preview escapes executable terminal control characters and bidi controls. Neither client nor server fetches document links for preview.
-
-Save your changes and exit the native editor. The client asks for confirmation before uploading. `--yes` explicitly allows the scripted save; it does not bypass revision checks. A cancelled or failed save keeps the draft. If no changes were made, no write is sent.
-
-## Revisions, drafts and conflicts
-
-An edit opens the exact current ETag, writes a private local copy, and uses that ETag as `If-Match` on PUT. The client rechecks tenant, principal and role before the write; the server remains the authorization and revision authority. Viewer/commenter access is read-only here. A 412 conflict is not retried or overwritten; the client preserves these files in a private draft directory under `~/.opendoc-terminal/` (mode 0700 on POSIX; file mode 0600):
-
-- `draft.md` — your edited text
-- `original.md` — the original baseline
-- `metadata.json` — origin, document identity/title and revision, no credential
-- `latest.md` — latest server source, if safely available after conflict
-
-Open the latest document in a fresh edit and manually reconcile the saved draft. No automatic merge or replay is attempted, including after uncertain network failures. Inspect the current server document first. Successful verified saves remove only the temporary draft for that editing session; retained conflict/cancelled drafts remain until you remove their private directory. Set `OPENDOC_STATE_DIR` to an explicitly selected private directory, if needed. Retained drafts contain document content in local plaintext; protect them, use a suitable encrypted filesystem, and remove them when no longer needed. Do not synchronize that folder to a shared destination.
-
-The client only implements the documented REST revision contract. The reference's separate Yjs live collection, live presence, rich-text controls, managed OIDC and deployment profiles, production offline sync, and document ACLs are not supported by this terminal client. Nothing here confers production readiness or security certification.
-
-## Acceptance checks
-
-From the checkout root:
+| GPDoc CLI capability | OpenDoc CLI |
+| --- | --- |
+| Native Edit/Split/Preview, Nano/Vim, shared renderer | Same engine; OpenDoc host |
+| Local open/edit/new/inspect/validate/convert | Supported formats and limits above |
+| Local browser editing | Same public rich component, capability-scoped loopback |
+| Remote document navigation and conditional saves | OpenDoc REST; hidden or injected bearer token |
+| Managed review, signed profile enrollment, live collaboration | Not yet implemented in this host; protected metadata is read-only |
+| Google Drive, Microsoft, GitHub/Gist, Context Lakes, GPDoc account operations | Separate integrations, not part of the OpenDoc server contract |
 
 ```sh
-npm ci --prefix opendoc --ignore-scripts
 npm test --prefix opendoc/terminal-editor
-npm pack ./opendoc/terminal-editor --ignore-scripts
+npm run test:pty --prefix opendoc/terminal-editor  # actual POSIX terminal + REST
+npm run test:web --prefix opendoc/terminal-editor  # install Playwright Chromium from gpeditor first
 ```
 
-The tests run against real local OpenDoc handlers and verify creation, reads, authenticated conditional save, conflicts without overwrite, persisted draft recovery, identity/role drift, endpoint validation, and no cross-origin redirect token leakage. The package is a separate MIT component; all implementation uses the public service contract.
+These checks exercise actual entrypoints and the bundled tarball; they are not proof of production enterprise deployment or support for all native terminal emulators. Local drafts may contain plaintext source; keep the private draft directory (default `~/.opendoc-terminal/`, POSIX mode 0700) protected, and delete retained drafts only when no longer needed. No telemetry, implicit content upload or registry release.

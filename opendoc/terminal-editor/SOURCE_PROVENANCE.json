@@ -1,0 +1,114 @@
+{
+  "source": "GPDoc terminal engine at v3.165.0",
+  "license": "MIT (Repetere authorized public release of platform-neutral engine)",
+  "sourceFiles": {
+    "src/diagram.ts": {
+      "gitBlob": "289b04b51b54eb0d1aefec6e120e2a9e1c61c9b1",
+      "changes": "none"
+    },
+    "src/errors.ts": {
+      "gitBlob": "256e98897b5c4b25d83111ff270bad803422ef2d",
+      "changes": "OpenDoc-neutral help, error and local identity labels; no service adapters"
+    },
+    "src/engine.ts": {
+      "gitBlob": "0ee4d24655bfee959e8d800be3c6652d0a241ded",
+      "changes": "none"
+    },
+    "src/commands.ts": {
+      "gitBlob": "e6a06fbe2e369d6d0b1ced5ba0b0e0400c041336",
+      "changes": "none"
+    },
+    "src/help.ts": {
+      "gitBlob": "e8a76121aa3f43aa4f023f2c2b0a66e29d4e8e6c",
+      "changes": "OpenDoc-neutral help, error and local identity labels; no service adapters"
+    },
+    "src/input.ts": {
+      "gitBlob": "e15d38b7fadbcb2a7ddc696971f3840bc89d7cf5",
+      "changes": "none"
+    },
+    "src/formula.ts": {
+      "gitBlob": "a1a469c028043cc4f56f7754fe71167039d20efa",
+      "changes": "none"
+    },
+    "src/keymaps.ts": {
+      "gitBlob": "db19b3100249d25fa9a1eeced22ee706c1da99c6",
+      "changes": "none"
+    },
+    "src/markdown.ts": {
+      "gitBlob": "75aa846d0d40e924ffd107a260b2da5507823257",
+      "changes": "none"
+    },
+    "src/layout.ts": {
+      "gitBlob": "a7e71168e0c2bfc9d5b9315c52be1a882ce30df0",
+      "changes": "none"
+    },
+    "src/review.ts": {
+      "gitBlob": "83972b3654a7a53208ea1fcb5c933504ffe7ec35",
+      "changes": "OpenDoc-neutral help, error and local identity labels; no service adapters"
+    },
+    "src/model.ts": {
+      "gitBlob": "dff684df762f321d1037f057d47e59a609b13839",
+      "changes": "none"
+    },
+    "src/pending-markdown.ts": {
+      "gitBlob": "5a89a146897fd4d22564bfe31429cd16b0b66cf4",
+      "changes": "none"
+    },
+    "src/media-view.ts": {
+      "gitBlob": "5c3725daea5472661002775e963fdf9c8b63ea3d",
+      "changes": "none"
+    },
+    "src/renderers.ts": {
+      "gitBlob": "a9158859c9edeb7eb976ff47144ce5d2384ce0dd",
+      "changes": "none"
+    },
+    "src/media-session.ts": {
+      "gitBlob": "f2e76cedf5019e569535382e3b091b6c4aaf2659",
+      "changes": "none"
+    },
+    "src/screen.ts": {
+      "gitBlob": "d4db914776c159e2b2ddf154a5efcaa5bdea0be5",
+      "changes": "none"
+    },
+    "src/session-state.ts": {
+      "gitBlob": "0da32594e79a11c66dd324c0376e04648a182526",
+      "changes": "OpenDoc-neutral help, error and local identity labels; no service adapters"
+    },
+    "src/theme.ts": {
+      "gitBlob": "500e60f0c58104769e9c44ed9392f6d77907c255",
+      "changes": "none"
+    },
+    "src/syntax.ts": {
+      "gitBlob": "4d802dff74613316a2ed7928416c72fd04e5d495",
+      "changes": "none"
+    },
+    "src/runtime.ts": {
+      "gitBlob": "18b5c6756e93f1a0a98959aa4e8d916d825ffcf8",
+      "changes": "Pass validated external display name to terminal frame; no network or storage changes."
+    },
+    "src/session-view.ts": {
+      "gitBlob": "0d1f4a0cb920f7adcf43a154e95f767d57fcca44",
+      "changes": "Render validated configurable display name; default OpenDoc."
+    },
+    "src/worker.ts": {
+      "gitBlob": "5553d1323bc8bc97ebd0aa1b613a1742b56446cb",
+      "changes": "none"
+    },
+    "src/unicode.ts": {
+      "gitBlob": "da114178240cac5f7638afd1be68145bcee9fb76",
+      "changes": "none"
+    },
+    "src/worker-client.ts": {
+      "gitBlob": "a42e405b5033486a13bac8890a2682f4355f7061",
+      "changes": "none"
+    },
+    "src/worker-media.ts": {
+      "gitBlob": "bf12285c1d5bf312d680dfa66932febd4d735022",
+      "changes": "none"
+    }
+  },
+  "excluded": "All GPDoc CLI service clients, account/billing, cloud URLs, provider credentials, proprietary deployment configuration, private tests/fixtures",
+  "adaptedHost": {
+    "src/host.mjs": "Repetere-approved platform-neutral REST adapter from private OpenDoc terminal prototype; existing public client validation preserved."
+  }
+}
