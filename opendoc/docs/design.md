@@ -55,3 +55,7 @@ Requirements live in `specs.md`; tests use `@spec` identifiers. Source, fixtures
 ## Deployable host
 
 The [server composition](server.md) packages the existing adapters with explicit configuration, administration, ingress and lifecycle management. It preserves separate REST/live authorities and tenant-level roles. See the [server design](intent/server/server-design.md) and [server requirements](intent/server/server-specs.md). Public cloud, provider interoperability, backup/restore and air-gap acceptance remain separate evidence.
+
+## Terminal client
+
+The [terminal client](intent/terminal/terminal-design.md) uses one MIT Markdown engine for local files and revision-bound REST documents. The CLI selects terminal capabilities and supplies a host for document access. The engine owns interactive presentation. Scripted reads return data without entering the editor.

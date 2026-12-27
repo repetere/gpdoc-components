@@ -32,9 +32,9 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/opendoc-terminal-artifacts"
           npm pack "$GITHUB_WORKSPACE/opendoc/terminal-editor" --ignore-scripts --pack-destination "$RUNNER_TEMP/opendoc-terminal-artifacts"
-          npm install --offline --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/opendoc-terminal-installed" "$RUNNER_TEMP/opendoc-terminal-artifacts/gpdoc-opendoc-terminal-0.3.0.tgz"
+          npm install --offline --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/opendoc-terminal-installed" "$RUNNER_TEMP/opendoc-terminal-artifacts/gpdoc-opendoc-terminal-0.3.1.tgz"
           "$RUNNER_TEMP/opendoc-terminal-installed/node_modules/.bin/opendoc-terminal" --help
-          export OPENDOC_TEST_ENTRY="$RUNNER_TEMP/opendoc-terminal-installed/node_modules/@gpdoc/opendoc-terminal/src/cli.mjs"
+          export OPENDOC_TEST_ENTRY="$RUNNER_TEMP/opendoc-terminal-installed/node_modules/.bin/opendoc"
           npm test --prefix opendoc/terminal-editor
           npm run test:pty --prefix opendoc/terminal-editor
           npm run test:web --prefix opendoc/terminal-editor

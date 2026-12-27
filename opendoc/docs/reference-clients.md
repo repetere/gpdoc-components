@@ -39,7 +39,7 @@ The original Node-standard-library packager creates a deterministic unsigned loc
 npm ci --prefix gpeditor --ignore-scripts
 npm ci --prefix opendoc/terminal-editor --ignore-scripts
 npm run package --prefix opendoc/terminal-editor
-npm install -g ./opendoc/terminal-editor/gpdoc-opendoc-terminal-0.3.0.tgz
+npm install -g ./opendoc/terminal-editor/gpdoc-opendoc-terminal-0.3.1.tgz
 opendoc-terminal --url http://127.0.0.1:8787 --allow-loopback-http
 ```
 

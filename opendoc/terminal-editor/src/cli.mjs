@@ -24,6 +24,7 @@ const err=value=>stderr.write(safe(value)+'\n');
 const help=() => out(`OpenDoc CLI ${version} — native Markdown editor
 Usage:
   opendoc open FILE [--mode edit|split|preview] [--keymap nano|vim]
+  opendoc view FILE [--json]  (read-only Preview on a TTY)
   opendoc edit FILE [--editor web|terminal|local|EXECUTABLE]
   opendoc new FILE [--title TITLE] [--filetype document|slides]
   opendoc inspect|validate FILE [--json]
@@ -82,7 +83,8 @@ async function hiddenToken() {
         if(ch>=' '&&ch<='~'&&input.length<8192)input+=ch;
       }
     };
-    stdin.setRawMode(true);stdin.setEncoding('utf8');stdin.resume();stdin.on('data',onData);
+    // @spec OD-TERM-003 Keep the stream in byte mode for the native input decoder.
+    stdin.setRawMode(true);stdin.resume();stdin.on('data',onData);
   });
 }
 async function list(client,opts={}) {
@@ -92,8 +94,19 @@ async function list(client,opts={}) {
   out('ID                                  REV     TITLE');
   for(const doc of docs)out(doc.id.padEnd(35)+' '+String(doc.revision).padEnd(7)+' '+doc.title);
 }
-async function view(client,id,opts={}){
-  const {doc}=await client.open(id);
+// @spec OD-TERM-004
+function nativeTTY() {
+  return stdin.isTTY && stdout.isTTY && process.env.TERM !== 'dumb';
+}
+
+// @spec OD-TERM-003, OD-TERM-004
+async function view(client,id,opts){
+  const baseline=await client.open(id);
+  if(!opts.json && nativeTTY()){
+    const adapter=createOpenDocHost({client,origin:opts.origin,id,baseline,readOnly:true});
+    return nativeSession(adapter,opts,id);
+  }
+  const {doc}=baseline;
   if(opts.json){stdout.write(JSON.stringify(doc)+'\n');return;}
   out(doc.title+'  •  '+doc.id+'  •  revision '+doc.revision);
   out('─'.repeat(65));
@@ -126,13 +139,25 @@ async function editExternal(client,opts,id,creating) {
     process.exitCode=1;
   }
 }
+// @spec OD-TERM-002
+function terminalCapabilities(){
+  const depth=stdout.getColorDepth?.()??4;
+  const {LC_ALL,LC_CTYPE,LANG,NO_COLOR}=process.env;
+  return {
+    color:NO_COLOR===undefined && depth!==1,
+    colorDepth:depth>=24?24:depth>=8?8:4,
+    unicode:!/^(?:C|POSIX)$/i.test(LC_ALL||LC_CTYPE||LANG||''),
+  };
+}
+
+// @spec OD-TERM-001, OD-TERM-003, OD-TERM-004
 async function nativeSession(adapter,opts,name){
   adapter=brandAdapter(managedAdapter(adapter,{required:opts.managed===true}),opts.configData);
-  if(!stdin.isTTY||!stdout.isTTY||process.env.TERM==='dumb'||opts.json)throw new ClientError('An interactive terminal is required for native editing.');
+  if(!nativeTTY()||opts.json)throw new ClientError('An interactive terminal is required for native editing.');
   if(process.platform==='win32'){const [maj,min]=process.versions.node.split('.').map(Number);if((maj===22&&min<17)||(maj===24&&min<2)||maj===23)throw new ClientError('Windows terminal editing requires Node 22.17+ or 24.2+.');}
   delete process.env.OPENDOC_TOKEN;delete process.env.TOKEN;
-  const snap=adapter.snapshot(),depth=stdout.getColorDepth?.()??4;
-  const result=await runTerminalEditor({snapshot:snap,host:adapter.host,mode:snap.editable?opts.mode:'preview',keymap:opts.keymap,input:stdin,output:stdout,basename:name,displayName:opts.configData?.displayName,capabilities:{color:!Object.hasOwn(process.env,'NO_COLOR')&&depth>=4,unicode:true,colorDepth:depth>=24?24:depth>=8?8:4},runtime:{onReady:session=>adapter.attach(session)}});
+  const snap=adapter.snapshot();
+  const result=await runTerminalEditor({snapshot:snap,host:adapter.host,mode:snap.editable?opts.mode:'preview',keymap:opts.keymap,input:stdin,output:stdout,basename:name,displayName:opts.configData?.displayName,capabilities:terminalCapabilities(),runtime:{onReady:session=>adapter.attach(session)}});
   for(const path of await adapter.finish())out('Recovery draft: '+path);
   if(!result.ok)throw new ClientError(result.error.message);if(result.value.exitCode)process.exitCode=result.value.exitCode;
 }
@@ -150,7 +175,8 @@ async function localCommand(opts){
   if(opts.command==='new'){const title=(opts.title||'').replace(/[\r\n]/g,' ');let text=title?'# '+title+'\n':'';if(path.toLowerCase().endsWith('.gpdoc.md')||opts.filetype==='slides')text=createManaged(text,title||basename(path),opts.filetype);const created=await createLocalFile(path,text);emit(opts,{path:created},'Created '+created);return;}
   if(['open','edit','view'].includes(opts.command)){
     if(!['markdown','gpdoc','text'].includes(detect(path)))throw new ClientError('Native editing supports local Markdown or plain text. Convert other formats first.');
-    if(opts.command==='view'&&(!stdin.isTTY||opts.json)){const x=await readInput(path);return emit(opts,{markdown:x.text},x.text);}
+    // @spec OD-TERM-003, OD-TERM-004
+    if(opts.command==='view'&&(!nativeTTY()||opts.json)){const x=await readInput(path);return emit(opts,{markdown:x.text},x.text);}
     if(opts.editor==='web')return runWebEditor(managedAdapter(await createLocalHost(path,{readOnly:opts.command==='view'}),{required:path.toLowerCase().endsWith('.gpdoc.md')}),basename(path),{noBrowser:opts['no-browser'],config:opts.configData});
     if(opts.editor&&opts.editor!=='terminal'){runEditor(path,opts.editor==='local'?undefined:opts.editor,opts.editorArgs);return;}
     return nativeSession(await createLocalHost(path,{readOnly:opts.command==='view'}),{...opts,managed:path.toLowerCase().endsWith('.gpdoc.md')},basename(path));
@@ -172,7 +198,7 @@ async function menu(client,opts) {
     out('║'+ '  OPENDOC / TERMINAL EDITOR'.padEnd(54)+'║');
     out('╚'+ '═'.repeat(54)+'╝');
     out('Tenant: '+client.identity.tenantId+'  |  Role: '+client.identity.role);
-    out('  l  List documents     v ID  View Markdown');
+    out('  l  List documents     v ID  Preview document');
     out('  e ID  Edit document   n ID  Create document');
     out('  q  Quit');
     const command=(await ask('OpenDoc › ')).trim();
@@ -181,7 +207,7 @@ async function menu(client,opts) {
       const [cmd,id,...extra]=command.split(/\s+/);
       if(extra.length)throw new ClientError('Enter one document ID.');
       if(cmd==='l'||cmd==='list')await list(client);
-      else if(cmd==='v'||cmd==='view')await view(client,validId(id));
+      else if(cmd==='v'||cmd==='view')await view(client,validId(id),opts);
       else if(cmd==='e'||cmd==='edit')await edit(client,opts,validId(id),false);
       else if(cmd==='n'||cmd==='new') {
         validId(id);const title=await ask('Document title ['+id+']: ');
