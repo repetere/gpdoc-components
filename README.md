@@ -14,7 +14,7 @@ Open-source skills and components for GPDoc.
 
 - **Web:** [REST editor](opendoc/docs/web-client.md) and [experimental live editor](opendoc/docs/live-editor.md).
 - **VS Code (Node.js 22+):** `npm run package:vsix --prefix opendoc/vscode-extension`; install the generated unsigned local VSIX. No separate packaging dependencies.
-- **Terminal (Node.js 22+):** `cd opendoc/terminal-editor`, then [build the terminal package](opendoc/terminal-editor/README.md#build-and-install) and install `gpdoc-opendoc-terminal-0.3.0.tgz`. Native Edit/Split/Preview, rich loopback browser editor, local conversion and revision-checked REST saves.
+- **Terminal (Node.js 22+):** `cd opendoc/terminal-editor`, then [build the terminal package](opendoc/terminal-editor/README.md#build-and-install) and install `gpdoc-opendoc-terminal-0.3.1.tgz`. Native Edit/Split/Preview, rich loopback browser editor, local conversion and revision-checked REST saves.
 
 Real endpoints, identity-provider settings, trusted keys, access tokens and organization branding are operator-controlled configuration outside source control. The generic reference clients do not implement signed-profile enrollment, managed OIDC desktop login, or production certification. Read the [reference client guide](opendoc/docs/reference-clients.md) and [signed profile contract](opendoc/docs/profile.md).
 

@@ -10,7 +10,7 @@ From a repository checkout, Node.js 22+ (Windows native terminals require Node 2
 npm ci --prefix gpeditor --ignore-scripts
 npm ci --prefix opendoc/terminal-editor --ignore-scripts
 npm run package --prefix opendoc/terminal-editor
-npm install -g ./opendoc/terminal-editor/gpdoc-opendoc-terminal-0.3.0.tgz
+npm install -g ./opendoc/terminal-editor/gpdoc-opendoc-terminal-0.3.1.tgz
 opendoc --version
 ```
 
@@ -23,6 +23,7 @@ opendoc new notes.md --title "Architecture notes"
 opendoc new notes.gpdoc.md --title "Managed notes"
 opendoc open notes.md                        # native terminal
 opendoc open notes.md --mode split --keymap vim
+opendoc view notes.md                        # read-only terminal Preview
 opendoc edit notes.md                        # local rich browser editor
 opendoc edit notes.md --editor terminal
 opendoc edit notes.md --editor local         # configured VISUAL/EDITOR
@@ -40,6 +41,12 @@ Local writes use exact-byte revision fingerprints, a cooperating-writer lock, a 
 
 Local conversion accepts Markdown, HTML, text, Markdown-bearing JSON, DOCX and PPTX text. Outputs: Markdown, managed `.gpdoc.md`, HTML, text, portable JSON, DOCX and text-only PDF (Latin-1; unsupported characters return an error). DOCX/PPTX preserve text and headings, not full office layout. No URL fetching, PDF input, RTF or PPTX generation. Structured sheets/slides JSON is not flattened silently. By default output goes to stdout or a new path; `--in-place` must be explicit and is limited to text formats. Conversion to plain Markdown is an explicit loss of managed metadata in the output, not a default modification to the source.
 
+## Terminal presentation in 0.3.1
+
+Use `opendoc open notes.md --mode preview` to see the rendered document or `--mode split` to compare it with source. Interactive `view` and the service menu's `v ID` open read-only Preview, including for writers. Ctrl+Q returns to the menu or shell. Redirecting either stream, requesting JSON or setting `TERM=dumb` selects scripted output for `view`. Native editing needs both streams attached to a capable terminal.
+
+The terminal sets the font and reports color depth. Check for `NO_COLOR` if syntax colors are missing. A C or POSIX locale selects ASCII borders. Use a UTF-8 locale for box drawing. On a repository checkout, compare the same [test document](test/Review.md) at 104 columns by 37 rows in each mode. Wait for the diagram boxes and formula. The PTY suite checks the actual ANSI bytes, cell layout and fallbacks. Use the terminal's own screenshot facility for visual review.
+
 ## Remote OpenDoc
 
 An operator supplies the trusted HTTPS origin and a separately obtained bearer **access token**. No GPDoc cloud default, persistent token cache, implicit provider login, or deployment enrollment.
@@ -48,6 +55,7 @@ An operator supplies the trusted HTTPS origin and a separately obtained bearer *
 opendoc --url https://docs.example.test list --json
 opendoc --url https://docs.example.test whoami --json
 opendoc --url https://docs.example.test open notes --mode split
+opendoc --url https://docs.example.test view notes
 opendoc --url https://docs.example.test edit notes
 opendoc --url https://docs.example.test new notes --title "Architecture notes"
 ```

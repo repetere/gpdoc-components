@@ -13,7 +13,7 @@ const invoke=(args,opts={})=>exec(process.execPath,[cli,...args],{...opts,env:{.
 test('CLI local creation, inspection, validation, conversion and no-overwrite safeguards',async t=>{
  const dir=await mkdtemp(join(tmpdir(),'opendoc-local-'));t.after(()=>rm(dir,{recursive:true,force:true}));
  const path=join(dir,'notes.md');
- assert.equal(JSON.parse((await invoke(['version','--json'])).stdout).version,'0.3.0');
+ assert.equal(JSON.parse((await invoke(['version','--json'])).stdout).version,'0.3.1');
  await invoke(['new',path,'--title','Architecture']);
  assert.equal(await readFile(path,'utf8'),'# Architecture\n');
  await assert.rejects(invoke(['new',path,'--title','Overwrite']));
