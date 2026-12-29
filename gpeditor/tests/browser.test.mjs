@@ -1,3 +1,4 @@
+import { checkFormulaDownloads } from './formula-downloads.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -18,5 +19,6 @@ test('built MIT package mounts and edits real rich Markdown in Chromium without 
   await page.getByRole('button',{name:'Source',exact:true}).click();const source=page.getByRole('textbox',{name:'Markdown source'});const md=await source.inputValue();assert.match(md,/# A technical workspace updated/);assert.match(md,/\*\*Bold\*\*/);assert.match(md,/\[x\]/);assert.match(md,/\| Component \| Status \|/);assert.match(md,/!\[Synthetic geometric illustration\]\(\/demo\/illustration\.svg\)/);
   await source.fill(md+'\n\n## Source-added heading\n');await page.getByRole('button',{name:'Preview',exact:true}).click();await editor.locator('h2',{hasText:'Source-added heading'}).waitFor();assert.equal(await editor.getAttribute('contenteditable'),'false');
   await page.getByRole('button',{name:'Editor',exact:true}).click();await page.getByRole('button',{name:'Dark',exact:true}).click();assert.equal(await editor.getAttribute('contenteditable'),'true');assert.equal(await page.locator('.gpdoc-editor-root.gpdoc-dark').count(),1);await page.screenshot({path:'screenshots/dark-editor.png',fullPage:true});
+  await checkFormulaDownloads(page);
   assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
 });

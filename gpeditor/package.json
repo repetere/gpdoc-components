@@ -57,7 +57,8 @@
     "tiptap-markdown": "^0.8.10",
     "highlight.js": "^11.11.1",
     "markdown-it": "^14.1.0",
-    "prosemirror-markdown": "^1.13.2"
+    "prosemirror-markdown": "^1.13.2",
+    "mathjax-full": "^3.2.2"
   },
   "devDependencies": {
     "@types/react": "^18.2.0",
@@ -69,7 +70,8 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "playwright": "1.66.1",
-    "@types/markdown-it": "^14.1.2"
+    "@types/markdown-it": "^14.1.2",
+    "katex": "^0.16.22"
   },
   "license": "MIT",
   "repository": {
@@ -79,5 +81,10 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "overrides": {
+    "speech-rule-engine": {
+      "@xmldom/xmldom": "0.9.12"
+    }
   }
 }

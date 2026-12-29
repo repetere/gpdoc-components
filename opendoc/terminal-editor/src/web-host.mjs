@@ -4,15 +4,15 @@ import {readFile,readdir} from 'node:fs/promises';
 import {randomBytes} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {spawn} from 'node:child_process';
-import {join} from 'node:path';
+import {join,extname} from 'node:path';
 import {ClientError} from './client.mjs';
 const root=fileURLToPath(new URL('../dist/web/',import.meta.url));
-const types={'.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.html':'text/html; charset=utf-8'};
+const types={'.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.html':'text/html; charset=utf-8'};
 const safeMessage=code=>({REVISION_CONFLICT:'Revision conflict. Your browser draft is unchanged; reload only after preserving it.',SAVE_UNCERTAIN:'Save result uncertain. Check the current revision before writing again.',SAVE_DENIED:'Save denied. Draft retained.',FILE_BUSY:'File is busy; try again later.'}[code]??'Save failed. Draft retained.');
 export async function startWebEditor(adapter,name,{noBrowser=false,config={}}={}){
  const entries=await readdir(join(root,'assets')).catch(()=>{throw new ClientError('Build the OpenDoc Web bundle first.');});
  const staticFiles=new Map([['',await readFile(join(root,'index.html'))]]);
- for(const entry of entries){if(!/^[A-Za-z0-9_.-]+\.(?:js|css)$/.test(entry))throw new ClientError('Unexpected web asset.');staticFiles.set('assets/'+entry,await readFile(join(root,'assets',entry)));}
+ for(const entry of entries){if(!/^[A-Za-z0-9_.-]+\.(?:js|css|woff2?|ttf)$/.test(entry))throw new ClientError('Unexpected web asset.');staticFiles.set('assets/'+entry,await readFile(join(root,'assets',entry)));}
  const random=randomBytes(24).toString('hex'),prefix='/'+random+'/';let origin='',host='',busy=false,version=0;
  const server=createServer(async(req,res)=>{
   const finish=(status,data,type='application/json; charset=utf-8')=>{res.writeHead(status,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"});res.end(type.startsWith('application/json')?JSON.stringify(data):data);};
@@ -21,7 +21,7 @@ export async function startWebEditor(adapter,name,{noBrowser=false,config={}}={}
    const part=req.url.slice(prefix.length);
    const snapshot=()=>{const s=adapter.snapshot();return {name,displayName:config.displayName||'OpenDoc',palette:config.palette,text:s.text,revision:s.revision,editable:s.editable}};
    if(req.method==='GET'&&part==='document')return finish(200,snapshot());
-   if(req.method==='GET'&&staticFiles.has(part))return finish(200,staticFiles.get(part),part?types[part.endsWith('.js')?'.js':'.css']:types['.html']);
+   if(req.method==='GET'&&staticFiles.has(part))return finish(200,staticFiles.get(part),part?types[extname(part)]:types['.html']);
    if(req.method!=='POST'||!['save','reload'].includes(part))return finish(404,{message:'Not found'});
    if(req.headers.origin!==origin||!/^application\/json(?:;|$)/i.test(req.headers['content-type']??''))return finish(403,{message:'Invalid origin'});
    if(busy)return finish(409,{message:'Another operation is in progress'});busy=true;

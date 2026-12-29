@@ -9,8 +9,8 @@
       "changes": "none"
     },
     "src/styles/editor.css": {
-      "gitBlob": "103fbcd7e8fb515a9401b953ba0f66b49652719b",
-      "changes": "none"
+      "gitBlob": "727f1889c6321df09b8d1735bab5b1fbdcc47dac",
+      "changes": "Shared formula image export implementation"
     },
     "src/index.ts": {
       "gitBlob": "2711e58f2ebef3e5128168321822bd9bdd484a8d",
@@ -53,8 +53,8 @@
       "changes": "none"
     },
     "src/extensions/special-previews.ts": {
-      "gitBlob": "c9e0be111466b73dc6c733224b8e221d81ccc03a",
-      "changes": "none"
+      "gitBlob": "ba8547d382b2008baf4b3e3439c90b681d187e73",
+      "changes": "Shared formula image export implementation"
     },
     "src/extensions/page-break.ts": {
       "gitBlob": "464683e72ee497ae284844cb3b3fb62402ee9377",
@@ -99,6 +99,14 @@
     "src/utils/dollarMath.ts": {
       "gitBlob": "85336b837b5c226d35075bffd9b9cff9ef816b5f",
       "changes": "none"
+    },
+    "src/components/FormulaDownload.ts": {
+      "gitBlob": "92e4494020bef82973d818836baea0ab30e582d6",
+      "changes": "Shared formula image export implementation"
+    },
+    "src/utils/formulaImage.ts": {
+      "gitBlob": "67d31d57af3cb6e51f45ab67339bc62d03bc17df",
+      "changes": "Shared formula image export implementation"
     }
   },
   "upstreamCommit": "378e1503188f87a5123fd15751afe8f35d01fc5a",
