@@ -68,3 +68,7 @@ This is an editing component, not a Markdown/HTML security boundary. Images and 
 ## License and provenance
 
 MIT, copyright (c) 2026 Repetere. [LICENSE](LICENSE). The 24 source files have their exact upstream Git blob IDs in [SOURCE_PROVENANCE.json](SOURCE_PROVENANCE.json); packaging, demo and documentation are separate from the original editor source. Dependencies are standard separately installed packages and have their own licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the locked dependency inventory; no third-party source, font, image, proprietary GPDoc logo, hosted service or branding file is separately copied from the private repository. The illustrative SVG in the test demo is newly authored synthetic artwork, under the same MIT license.
+
+## Formula image downloads
+
+Provide KaTeX as `window.katex` and include its stylesheet before mounting the editor, as in the demo. Use the download button beside an inline formula or open a block formula's controls and choose Download. SVG, PNG and double-resolution PNG use a local MathJax renderer with black paths on white. No formula is sent to a service. Keep the generated renderer chunk with the distribution. Unsupported symbols, invalid previews and oversized images produce an error without changing the source.

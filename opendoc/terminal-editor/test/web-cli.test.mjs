@@ -1,3 +1,4 @@
+import {checkFormulaDownloads} from '../../../gpeditor/tests/formula-downloads.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
@@ -18,7 +19,8 @@ test('actual loopback rich web editor source/split/preview, confirmed save and r
  const page=await browser.newPage({viewport:{width:1360,height:860}});const external=[];page.on('request',r=>{if(!r.url().startsWith(url))external.push(r.url());});
  await page.goto(url);await page.getByRole('status').filter({hasText:'Ready'}).waitFor();await page.getByText('Shared Markdown engine',{exact:true}).waitFor();
  if(capture)await page.screenshot({path:join(capture,'opendoc-web-editor.png')});
- await page.getByRole('button',{name:'Source',exact:true}).click();const source=page.getByRole('textbox',{name:'Markdown source'});await source.fill('# Architecture\n\n**Saved text**\n');
+ await checkFormulaDownloads(page);
+ const source=page.getByRole('textbox',{name:'Markdown source'});await source.fill('# Architecture\n\n**Saved text**\n');
  await page.getByRole('button',{name:'Split',exact:true}).click();await page.getByText('Saved text',{exact:true}).waitFor();
  if(capture)await page.screenshot({path:join(capture,'opendoc-web-split.png')});
  const savedResponse=page.waitForResponse(r=>r.url()===url+'save'&&r.request().method()==='POST');await page.getByRole('button',{name:'Save',exact:true}).click();assert.equal((await savedResponse).status(),200);await page.getByRole('status').filter({hasText:/^Saved$/}).waitFor();assert.equal(await readFile(file,'utf8'),'# Architecture\n\n**Saved text**\n');

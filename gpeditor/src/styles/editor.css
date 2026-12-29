@@ -1785,3 +1785,39 @@ body.vscode-high-contrast .gpdoc-table-action-btn-danger {
   max-width: 100%;
   overflow-wrap: anywhere;
 }
+
+.gpdoc-editor-root .tiptap .gpdoc-inline-formula {
+  display: inline-flex;
+  align-items: baseline;
+  max-width: 100%;
+  vertical-align: baseline;
+}
+
+.gpdoc-inline-formula .gpdoc-inline-katex-preview {
+  min-width: 0;
+  padding-inline-end: 0.2em;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-inline-formula .gpdoc-preview-download-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem;
+  margin-inline-start: 0.15rem;
+  vertical-align: middle;
+}
+
+.gpdoc-editor-root .tiptap .gpdoc-inline-formula .gpdoc-preview-download-menu {
+  left: 0;
+  right: auto;
+}
+
+.gpdoc-formula-download-status:not(:empty) {
+  position: absolute;
+  top: 100%;
+  z-index: 30;
+  background: var(--gpdoc-bg, white);
+  color: var(--gpdoc-text, black);
+  padding: 6px;
+  min-width: 180px;
+  white-space: normal;
+}

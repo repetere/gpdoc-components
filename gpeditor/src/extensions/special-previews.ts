@@ -1,3 +1,4 @@
+import { createFormulaDownloadGroup } from '../components/FormulaDownload';
 import { findInlineDollarMath, formulaText, restoreLiteralDollars } from '../utils/dollarMath';
 import { Extension, type Editor } from '@tiptap/core';
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
@@ -1662,7 +1663,12 @@ export function __createInlineVariableWidgetForTest(
   return createInlineVariableWidget(detail, previewContext);
 }
 
+function hasFormulaPreview(target: HTMLElement): boolean {
+  return !!target.querySelector('.katex') && !target.querySelector('.katex-error, .gpdoc-preview-error');
+}
+
 // @spec EDITOR-GPDOC-PREVIEW-001, EDITOR-GPDOC-PREVIEW-004, EDITOR-GPDOC-PREVIEW-006
+// @spec EDITOR-GPDOC-FORMULA-EXPORT-001, EDITOR-GPDOC-FORMULA-EXPORT-004
 function createKatexWidget(detail: FormulaEditDetail): HTMLElement {
   const isBlock = detail.displayMode === 'block';
   const container = createPreviewContainer(
@@ -1671,7 +1677,9 @@ function createKatexWidget(detail: FormulaEditDetail): HTMLElement {
   );
   const content = document.createElement('div');
   content.className = 'gpdoc-preview-content';
-  container.append(content, createPreviewControlsToggle(), createPreviewActions(detail, 'Edit formula'));
+  container.append(content, createPreviewControlsToggle(), createPreviewActions(detail, 'Edit formula', [
+    createFormulaDownloadGroup(detail, () => hasFormulaPreview(content)),
+  ]));
 
   try {
     if (window.katex?.renderToString) {
@@ -1690,6 +1698,7 @@ function createKatexWidget(detail: FormulaEditDetail): HTMLElement {
   return container;
 }
 
+// @spec EDITOR-GPDOC-FORMULA-EXPORT-001, EDITOR-GPDOC-FORMULA-EXPORT-004
 function createInlineKatexWidget(detail: FormulaEditDetail): HTMLElement {
   const container = document.createElement('span');
   container.className = 'gpdoc-inline-katex-preview';
@@ -1748,7 +1757,12 @@ function createInlineKatexWidget(detail: FormulaEditDetail): HTMLElement {
     container.innerHTML = `<span class="gpdoc-preview-error">KaTeX render error: ${escapeHtml(message)}</span>`;
   }
 
-  return container;
+  const wrapper = document.createElement('span');
+  wrapper.className = 'gpdoc-inline-formula';
+  wrapper.contentEditable = 'false';
+  wrapper.setAttribute('data-gpdoc-special-preview', 'true');
+  wrapper.append(container, createFormulaDownloadGroup(detail, () => hasFormulaPreview(container)));
+  return wrapper;
 }
 
 // @spec EDITOR-GPDOC-VARIABLE-004, EDITOR-GPDOC-VARIABLE-005, EDITOR-GPDOC-VARIABLE-006, EDITOR-GPDOC-VARIABLE-007, EDITOR-GPDOC-VARIABLE-018, EDITOR-GPDOC-VARIABLE-019

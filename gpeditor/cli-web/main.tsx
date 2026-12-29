@@ -1,7 +1,10 @@
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
 import React,{useEffect,useState,useRef} from 'react';
 import {createRoot} from 'react-dom/client';
 import {GpdocEditor} from '../src/index';
 import './style.css';
+Object.assign(window, { katex });
 type Snapshot={text:string;revision:string;editable:boolean;name:string;displayName:string;palette?:{foreground?:string;background?:string;accent?:string}};
 const endpoint=(part:string)=>new URL(part,window.location.href).href;
 async function fetchSnapshot(){const res=await fetch(endpoint('document'),{cache:'no-store'});if(!res.ok)throw Error('Unable to open document');return await res.json() as Snapshot;}

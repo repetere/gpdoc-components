@@ -1,11 +1,11 @@
 # Third-party notices
 
-The 24 editor source files and original package glue authored by Repetere are licensed under the accompanying MIT license. Runtime dependencies are **not** embedded in the distributable library: package consumers install them normally and receive each upstream license and notice with that separate package. React and React DOM are peer dependencies. The lockfile records one tested set of dependency versions; transitively installed code remains subject to its own licenses, and is not relicensed as MIT. When redistributing a bundled host application, preserve all dependency-specific notices and review its effective SBOM.
+The editor source files and original package glue authored by Repetere are licensed under the accompanying MIT license. Runtime dependencies are **not** embedded in the distributable library: package consumers install them normally and receive each upstream license and notice with that separate package. React and React DOM are peer dependencies. The lockfile records one tested set of dependency versions; transitively installed code remains subject to its own licenses, and is not relicensed as MIT. When redistributing a bundled host application, preserve all dependency-specific notices and review its effective SBOM.
 
-The lockfile license metadata is summarized below. This is an inventory, not a substitute for a legal/compliance audit of upstream notices or a corporate approval. The demo is standalone, does not require Mermaid/KaTeX; these optional renderers are not shipped.
+MathJax provides local path rendering for formula exports. The demo and loopback host also include KaTeX for previews. The following inventory includes build, test and runtime dependencies.
 
-- **development/build/test**: MIT: 179, BlueOak-1.0.0: 2, ISC: 8, Apache-2.0: 5, BSD-2-Clause: 1, CC-BY-4.0: 1, BSD-3-Clause: 5.
-- **runtime/peer**: MIT: 84, Python-2.0: 1, BSD-2-Clause: 1, BSD-3-Clause: 2, ISC: 2.
+- **development/build/test**: MIT: 181, BlueOak-1.0.0: 2, ISC: 8, Apache-2.0: 5, BSD-2-Clause: 1, CC-BY-4.0: 1, BSD-3-Clause: 5.
+- **runtime/peer**: MIT: 88, Python-2.0: 1, BSD-2-Clause: 1, BSD-3-Clause: 2, ISC: 2, Apache-2.0: 4.
 
 | Dependency path | Locked version | Declared license | Scope |
 | --- | --- | --- | --- |
@@ -168,6 +168,7 @@ The lockfile license metadata is summarized below. This is an inventory, not a s
 | @vue/language-core/node_modules/brace-expansion | 2.1.8 | MIT | development/build/test |
 | @vue/language-core/node_modules/minimatch | 9.0.9 | ISC | development/build/test |
 | @vue/shared | 3.5.48 | MIT | development/build/test |
+| @xmldom/xmldom | 0.9.12 | MIT | runtime/peer |
 | acorn | 8.19.2 | MIT | development/build/test |
 | ajv | 8.18.0 | MIT | development/build/test |
 | ajv-draft-04 | 1.0.0 | MIT | development/build/test |
@@ -179,6 +180,7 @@ The lockfile license metadata is summarized below. This is an inventory, not a s
 | brace-expansion | 5.1.6 | MIT | development/build/test |
 | browserslist | 4.30.0 | MIT | development/build/test |
 | caniuse-lite | 1.0.30001835 | CC-BY-4.0 | development/build/test |
+| commander | 8.3.0 | MIT | development/build/test |
 | compare-versions | 6.1.1 | MIT | development/build/test |
 | confbox | 0.3.2 | MIT | development/build/test |
 | convert-source-map | 2.0.0 | MIT | development/build/test |
@@ -195,6 +197,7 @@ The lockfile license metadata is summarized below. This is an inventory, not a s
 | esbuild | 0.25.12 | MIT | development/build/test |
 | escalade | 3.2.0 | MIT | development/build/test |
 | escape-string-regexp | 4.0.0 | MIT | runtime/peer |
+| esm | 3.2.25 | MIT | runtime/peer |
 | estree-walker | 2.0.2 | MIT | development/build/test |
 | exsolve | 1.3.1 | MIT | development/build/test |
 | fast-deep-equal | 3.1.3 | MIT | runtime/peer |
@@ -214,6 +217,7 @@ The lockfile license metadata is summarized below. This is an inventory, not a s
 | jsesc | 3.1.0 | MIT | development/build/test |
 | json-schema-traverse | 1.0.0 | MIT | development/build/test |
 | json5 | 2.2.3 | MIT | development/build/test |
+| katex | 0.16.47 | MIT | development/build/test |
 | kolorist | 1.8.0 | MIT | development/build/test |
 | linkify-it | 5.0.4 | MIT | runtime/peer |
 | linkifyjs | 4.4.0 | MIT | runtime/peer |
@@ -226,8 +230,11 @@ The lockfile license metadata is summarized below. This is an inventory, not a s
 | magic-string | 0.30.21 | MIT | development/build/test |
 | markdown-it | 14.4.0 | MIT | runtime/peer |
 | markdown-it-task-lists | 2.1.1 | ISC | runtime/peer |
+| mathjax-full | 3.2.2 | Apache-2.0 | runtime/peer |
 | mdurl | 2.1.0 | MIT | runtime/peer |
+| mhchemparser | 4.2.1 | Apache-2.0 | runtime/peer |
 | minimatch | 11.0.22 | BlueOak-1.0.0 | development/build/test |
+| mj-context-menu | 0.6.1 | Apache-2.0 | runtime/peer |
 | mlly | 1.8.2 | MIT | development/build/test |
 | mlly/node_modules/confbox | 0.1.8 | MIT | development/build/test |
 | mlly/node_modules/pkg-types | 1.3.1 | MIT | development/build/test |
@@ -276,6 +283,8 @@ The lockfile license metadata is summarized below. This is an inventory, not a s
 | semver | 6.3.2 | ISC | development/build/test |
 | source-map | 0.6.1 | BSD-3-Clause | development/build/test |
 | source-map-js | 1.3.0 | BSD-3-Clause | development/build/test |
+| speech-rule-engine | 4.1.6 | Apache-2.0 | runtime/peer |
+| speech-rule-engine/node_modules/commander | 13.1.0 | MIT | runtime/peer |
 | sprintf-js | 1.0.3 | BSD-3-Clause | development/build/test |
 | string-argv | 0.3.2 | MIT | development/build/test |
 | supports-color | 8.1.1 | MIT | development/build/test |
@@ -299,4 +308,5 @@ The lockfile license metadata is summarized below. This is an inventory, not a s
 | vscode-languageserver-types | 3.18.6 | MIT | development/build/test |
 | vscode-uri | 3.2.0 | MIT | development/build/test |
 | w3c-keyname | 2.2.8 | MIT | runtime/peer |
+| wicked-good-xpath | 1.3.0 | MIT | runtime/peer |
 | yallist | 3.1.1 | ISC | development/build/test |

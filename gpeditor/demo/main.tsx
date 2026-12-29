@@ -1,8 +1,11 @@
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
 import React, { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { GpdocEditor, type GpdocEditorRef } from '../dist/index.js';
 import '../dist/editor.css';
 import './demo.css';
+Object.assign(window, { katex });
 const sample = '# A technical workspace\n\nEdit this document like a rich document, and keep the Markdown source.\n\n## Project notes\n\n- [x] Review the specification\n- [ ] Write the implementation\n\n| Component | Status |\n| --- | --- |\n| Editor | Ready |\n| Source | Portable |\n\n```js\nconst result = items.map(item => item.name);\n```\n\n![Synthetic geometric illustration](/demo/illustration.svg)\n\n**Bold** and *italic* are editable formatting, not raw markers.\n';
 function Demo(){
  const [value,setValue]=useState(sample);const [mode,setMode]=useState<'rich'|'source'|'preview'>('rich');const [theme,setTheme]=useState<'light'|'dark'>('light');const ref=useRef<GpdocEditorRef>(null);
